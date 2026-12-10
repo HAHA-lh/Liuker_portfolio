@@ -80,6 +80,10 @@
   background: #08090a;
 }
 
+.motion-home[data-dark="true"][data-hero-style="04"] .motion-desktop-viewport {
+  background: #140305;
+}
+
 .motion-desktop-stage {
   position: relative;
   width: min(100vw, 177.7778svh);
@@ -586,6 +590,273 @@
 .cs-ov-meta a:hover,
 .cs-ov-meta button:hover {
   color: #fff;
+}
+
+/* =========================================================
+   CONCEPT 04 OVERLAY: FULL-BLEED CINEMA MANIFESTO
+   ========================================================= */
+.sr-topbar-fb {
+  left: 4.25%;
+  right: 4.25%;
+  height: 10.5%;
+}
+
+.sr-nav-fb {
+  color: rgba(255, 245, 244, 0.78);
+}
+
+.sr-mode-switch-fb {
+  background: rgba(14, 3, 5, 0.42);
+  border-color: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+.sr-lang-btn-fb {
+  color: rgba(255, 245, 244, 0.78);
+}
+
+.sr-talk-fb {
+  font-weight: 500;
+  color: #fff;
+}
+
+.fb-manifesto-copy {
+  position: absolute;
+  left: 4.25%;
+  bottom: 6.2%;
+  z-index: 4;
+  max-width: 56%;
+  pointer-events: none;
+}
+
+.fb-headline {
+  display: flex;
+  flex-direction: column;
+  font-size: 6.6cqw;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow: 0 12px 36px rgba(10, 2, 4, 0.36);
+}
+
+.fb-subline {
+  margin-top: 1.35cqw;
+  font-family: var(--cs-mono);
+  font-size: 0.88cqw;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 236, 236, 0.8);
+}
+
+.fb-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 2.8%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45cqw;
+  border: 0;
+  background: none;
+  padding: 0.45cqw 0.8cqw;
+  font-family: var(--cs-mono);
+  font-size: 0.72cqw;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 238, 238, 0.56);
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.fb-scroll-cue:hover {
+  color: #fff;
+}
+
+.fb-pip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75cqw;
+  padding: 0.8cqw 0.8cqw 0.9cqw;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(18, 12, 15, 0.58);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(8, 2, 4, 0.52);
+  color: #f6f4f0;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background-color 220ms ease;
+}
+
+.fb-pip-desktop {
+  position: absolute;
+  right: 4.25%;
+  bottom: 6.2%;
+  width: 23.2%;
+  z-index: 5;
+}
+
+.fb-pip-card:hover,
+.fb-pip-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.44);
+  background: rgba(22, 14, 18, 0.72);
+}
+
+.fb-pip-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0d1115;
+}
+
+.fb-pip-media img,
+.fb-pip-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fb-pip-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  width: 3.3cqw;
+  height: 3.3cqw;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: transform 220ms ease, background-color 220ms ease, border-color 220ms ease;
+}
+
+.fb-pip-card:hover .fb-pip-play,
+.fb-pip-card:focus-visible .fb-pip-play {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgba(226, 27, 36, 0.9);
+  border-color: var(--cs-red);
+}
+
+.fb-pip-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.fb-pip-buffered {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 72%;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.fb-pip-played {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 46%;
+  background: var(--cs-red);
+}
+
+.fb-pip-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 2px;
+  font-family: var(--cs-mono);
+  font-size: 0.74cqw;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 245, 244, 0.88);
+}
+
+/* Static / Mobile Concept 04 Full-Bleed Hero */
+.cs-static-fullbleed {
+  position: relative;
+  min-height: calc(100svh - 108px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: #160306;
+  border-bottom: 1px solid var(--cs-line);
+}
+
+.cs-static-fb-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+
+.cs-static-fb-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(14, 2, 5, 0.45) 0%, rgba(16, 3, 6, 0.16) 40%, rgba(12, 2, 4, 0.84) 100%),
+    linear-gradient(90deg, rgba(16, 3, 6, 0.65) 0%, rgba(16, 3, 6, 0.12) 65%);
+}
+
+.cs-static-fb-content {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 1760px);
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 60px) var(--cs-gutter);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.cs-static-fb-title {
+  font-size: clamp(2.8rem, 9vw, 6.2rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.cs-static-fb-sub {
+  margin-top: 12px;
+  font-family: var(--cs-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 236, 236, 0.82);
+}
+
+.cs-static-fb-pip {
+  width: min(100%, 340px);
+  padding: 10px 10px 12px;
+  gap: 10px;
+}
+
+.cs-static-fb-pip .fb-pip-meta {
+  font-size: 11px;
 }
 
 /* =========================================================

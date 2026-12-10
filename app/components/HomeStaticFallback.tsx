@@ -9,7 +9,7 @@ import { SHOWREEL_VIDEO_SRC } from "../hero-media";
 import { useLanguage } from "../language";
 import { playExclusivePreview, releaseExclusivePreview } from "../media-runtime";
 
-export type HeroStyle = "01" | "03";
+export type HeroStyle = "01" | "03" | "04";
 
 export const SCREENING_INDEX_ITEMS = [
   { index: "01", slug: "afterglow", asset: "ballantines", zh: "百龄坛", en: "BALLANTINE'S", duration: "0:31" },
@@ -226,22 +226,17 @@ export function HomeStaticFallback({
 
         <div className="cs-topbar-right">
           <div className="cs-mode-switch" role="group" aria-label={zh ? "切换首屏方案" : "Switch hero layout"}>
-            <button
-              type="button"
-              className={heroStyle === "01" ? "is-active" : undefined}
-              onClick={() => onSelectHeroStyle("01")}
-              aria-pressed={heroStyle === "01"}
-            >
-              01
-            </button>
-            <button
-              type="button"
-              className={heroStyle === "03" ? "is-active" : undefined}
-              onClick={() => onSelectHeroStyle("03")}
-              aria-pressed={heroStyle === "03"}
-            >
-              03
-            </button>
+            {(["01", "03", "04"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className={heroStyle === mode ? "is-active" : undefined}
+                onClick={() => onSelectHeroStyle(mode)}
+                aria-pressed={heroStyle === mode}
+              >
+                {mode}
+              </button>
+            ))}
           </div>
           <button
             type="button"
@@ -258,7 +253,62 @@ export function HomeStaticFallback({
         </div>
       </header>
 
-      {heroStyle === "01" ? (
+      {heroStyle === "04" ? (
+        <section className="cs-static-fullbleed" aria-label={zh ? "全屏宽银幕首屏" : "Full-bleed cinema manifesto"}>
+          <img
+            className="cs-static-fb-bg"
+            src="/motion/assets/hero.webp"
+            alt={zh ? "LIUKER 2026 作品集主角画面" : "LIUKER 2026 featured showreel frame"}
+            width={1600}
+            height={900}
+            fetchPriority="high"
+          />
+          <div className="cs-static-fb-scrim" aria-hidden="true" />
+
+          <div className="cs-static-fb-content">
+            <div className="cs-static-fb-copy">
+              <h1 className="cs-static-fb-title">
+                BEYOND<br />THE FRAME
+              </h1>
+              <p className="cs-static-fb-sub">
+                {zh ? "独立视觉创作者 — 影像 · AI / CGI · 动态设计" : "INDEPENDENT VISUAL CREATOR — FILM · AI / CGI · MOTION"}
+              </p>
+            </div>
+
+            <a
+              href={SHOWREEL_VIDEO_SRC}
+              className="fb-pip-card cs-static-fb-pip"
+              aria-haspopup="dialog"
+              aria-label={zh ? "播放 2026 Showreel 作品集" : "Play 2026 Showreel"}
+              onClick={(event) => {
+                event.preventDefault();
+                onOpenShowreel();
+              }}
+            >
+              <div className="fb-pip-media">
+                <img
+                  src="/motion/assets/ghost-stories.webp"
+                  alt=""
+                  width={640}
+                  height={360}
+                  decoding="async"
+                />
+                <span className="fb-pip-play" aria-hidden="true">
+                  <Play size={16} fill="currentColor" />
+                </span>
+                <span className="fb-pip-track" aria-hidden="true">
+                  <span className="fb-pip-played" />
+                  <span className="fb-pip-buffered" />
+                </span>
+              </div>
+              <div className="fb-pip-meta">
+                <span>{zh ? "观看作品集" : "WATCH SHOWREEL"}</span>
+                <span>01:47</span>
+              </div>
+            </a>
+          </div>
+        </section>
+      ) : heroStyle === "01" ? (
         <section className="cs-static-screening" aria-label={zh ? "瑞士影院暗室首屏" : "Digital screening room"}>
           <div className="cs-static-screening-grid">
             <div className="cs-static-screening-copy">

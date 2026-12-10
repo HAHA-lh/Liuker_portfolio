@@ -33,15 +33,17 @@ test("app/content.ts does not fall back to demo placeholder copy", () => {
   assert.match(contentTs, /SITE_ORIGIN\s*=\s*"https:\/\/liuker\.space"/);
 });
 
-test("homepage preserves 38s motion timeline with Concept 01 & 03 heroes and unique gallery cards", () => {
+test("homepage preserves 38s motion timeline with Concept 01, 03 & 04 heroes and unique gallery cards", () => {
   const motionHome = read("app/motion-home.tsx");
   const fallback = read("app/components/HomeStaticFallback.tsx");
   const scene = read("app/components/motion/scene.mjs");
 
   assert.match(motionHome, /createMotionScene/);
   assert.match(motionHome, /ContactSheetWordmark/);
+  assert.match(motionHome, /fb-pip-card/);
   assert.match(motionHome, /ShowreelDialog/);
   assert.match(scene, /setHeroStyle/);
+  assert.match(scene, /heroStyle === "04"/);
   assert.match(scene, /setPreviewAsset/);
   assert.match(scene, /filmstrip\(t\)/);
   assert.match(scene, /stylusWipe\(t\)/);

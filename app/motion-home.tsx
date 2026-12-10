@@ -110,10 +110,10 @@ export function MotionHome() {
   const scene = useRef<MotionScene | null>(null);
   const timeRef = useRef(0);
   const languageRef = useRef(language);
-  const heroStyleRef = useRef<HeroStyle>("01");
+  const heroStyleRef = useRef<HeroStyle>("04");
   const pauseRef = useRef(false);
 
-  const [heroStyle, setHeroStyleState] = useState<HeroStyle>("01");
+  const [heroStyle, setHeroStyleState] = useState<HeroStyle>("04");
   const [eligible, setEligible] = useState(false);
   const [ready, setReady] = useState(false);
   const [staticView, setStaticView] = useState(false);
@@ -123,6 +123,7 @@ export function MotionHome() {
   const [notice, setNotice] = useState("");
   const [hoveredScreeningIndex, setHoveredScreeningIndex] = useState<string | null>(null);
   const [hoveredContactSlot, setHoveredContactSlot] = useState<string | null>(null);
+  const [pipHovered, setPipHovered] = useState(false);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const enhanced = eligible && ready && !staticView;
@@ -133,6 +134,7 @@ export function MotionHome() {
     setHeroStyleState(nextStyle);
     setHoveredScreeningIndex(null);
     setHoveredContactSlot(null);
+    setPipHovered(false);
     scene.current?.setPreviewAsset(null);
     scene.current?.setHeroStyle(nextStyle);
   }, []);
@@ -256,6 +258,11 @@ export function MotionHome() {
 
     const restoreHash = () => {
       const hash = location.hash.slice(1);
+      if (hash === "concept-04") {
+        selectHeroStyle("04");
+        goTo(0);
+        return;
+      }
       if (hash === "concept-03") {
         selectHeroStyle("03");
         goTo(0);
@@ -321,6 +328,9 @@ export function MotionHome() {
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => setNotice(""), 3500);
   }, [english]);
+
+  const pipProject = projects.find((item) => item.slug === "ancient-time-travel-ghost-stories");
+  const nextHeroStyle: HeroStyle = heroStyle === "01" ? "03" : heroStyle === "03" ? "04" : "01";
 
   const activeScreeningItem = hoveredScreeningIndex
     ? SCREENING_INDEX_ITEMS.find((item) => item.slug === hoveredScreeningIndex) ?? null
@@ -422,21 +432,17 @@ export function MotionHome() {
 
                     <div className="sr-topbar-right">
                       <div className="sr-mode-switch" role="group" aria-label={zh ? "切换首屏方案" : "Switch hero layout"}>
-                        <button
-                          type="button"
-                          className="is-active"
-                          onClick={() => selectHeroStyle("01")}
-                          aria-pressed
-                        >
-                          01
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => selectHeroStyle("03")}
-                          aria-pressed={false}
-                        >
-                          03
-                        </button>
+                        {(["01", "03", "04"] as const).map((mode) => (
+                          <button
+                            key={mode}
+                            type="button"
+                            className={heroStyle === mode ? "is-active" : undefined}
+                            onClick={() => selectHeroStyle(mode)}
+                            aria-pressed={heroStyle === mode}
+                          >
+                            {mode}
+                          </button>
+                        ))}
                       </div>
                       <button
                         type="button"
@@ -552,7 +558,7 @@ export function MotionHome() {
                     </button>
                   </div>
                 </>
-              ) : (
+              ) : heroStyle === "03" ? (
                 <>
                   {/* CONCEPT 03 OVERLAY ALIGNED TO THE SAME 38s CANVAS ENGINE */}
                   <header className="sr-topbar sr-topbar-cs">
@@ -592,21 +598,17 @@ export function MotionHome() {
 
                     <div className="sr-topbar-right">
                       <div className="sr-mode-switch" role="group" aria-label={zh ? "切换首屏方案" : "Switch hero layout"}>
-                        <button
-                          type="button"
-                          onClick={() => selectHeroStyle("01")}
-                          aria-pressed={false}
-                        >
-                          01
-                        </button>
-                        <button
-                          type="button"
-                          className="is-active"
-                          onClick={() => selectHeroStyle("03")}
-                          aria-pressed
-                        >
-                          03
-                        </button>
+                        {(["01", "03", "04"] as const).map((mode) => (
+                          <button
+                            key={mode}
+                            type="button"
+                            className={heroStyle === mode ? "is-active" : undefined}
+                            onClick={() => selectHeroStyle(mode)}
+                            aria-pressed={heroStyle === mode}
+                          >
+                            {mode}
+                          </button>
+                        ))}
                       </div>
                       <button
                         type="button"
@@ -720,6 +722,133 @@ export function MotionHome() {
                     <ContactSheetWordmark className="cs-wordmark" />
                   </div>
                 </>
+              ) : (
+                <>
+                  {/* CONCEPT 04: FULL-BLEED CINEMA MANIFESTO OVERLAY */}
+                  <header className="sr-topbar sr-topbar-fb">
+                    <button
+                      type="button"
+                      className="sr-brand"
+                      onClick={() => goTo(0, "home")}
+                      aria-label={zh ? "回到首页顶部" : "Back to top"}
+                    >
+                      LIUKER
+                    </button>
+
+                    <nav className="sr-nav sr-nav-fb" aria-label={zh ? "主导航" : "Main navigation"}>
+                      <Link href="/work">{zh ? "作品" : "WORK"}</Link>
+                      <a
+                        href="#services"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          goTo(16.8, "services");
+                        }}
+                      >
+                        {zh ? "方向" : "SERVICES"}
+                      </a>
+                      <a
+                        href="#about"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          goTo(30, "about");
+                        }}
+                      >
+                        {zh ? "关于" : "ABOUT"}
+                      </a>
+                    </nav>
+
+                    <div className="sr-topbar-right">
+                      <div className="sr-mode-switch sr-mode-switch-fb" role="group" aria-label={zh ? "切换首屏方案" : "Switch hero layout"}>
+                        {(["01", "03", "04"] as const).map((mode) => (
+                          <button
+                            key={mode}
+                            type="button"
+                            className={heroStyle === mode ? "is-active" : undefined}
+                            onClick={() => selectHeroStyle(mode)}
+                            aria-pressed={heroStyle === mode}
+                          >
+                            {mode}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        className="sr-lang-btn sr-lang-btn-fb"
+                        onClick={() => {
+                          setLanguage(zh ? "en" : "zh");
+                          setNotice("");
+                        }}
+                        aria-label={zh ? "Switch to English" : "切换中文"}
+                      >
+                        {zh ? "EN" : "中文"}
+                      </button>
+                      <Link href="/contact" className="sr-talk-plain sr-talk-fb">
+                        {zh ? "联系合作" : "LET’S TALK"}
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </header>
+
+                  <div className="fb-manifesto-copy">
+                    <h1 className="fb-headline">
+                      <span>BEYOND</span>
+                      <span>THE FRAME</span>
+                    </h1>
+                    <p className="fb-subline">
+                      {zh
+                        ? "独立视觉创作者 — 影像 · AI / CGI · 动态设计"
+                        : "INDEPENDENT VISUAL CREATOR — FILM · AI / CGI · MOTION"}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="fb-scroll-cue"
+                    onClick={() => goTo(9.8, "the-frame")}
+                  >
+                    <span>{zh ? "向下滚动" : "SCROLL"}</span>
+                    <span aria-hidden="true">↓</span>
+                  </button>
+
+                  <a
+                    href={SHOWREEL_VIDEO_SRC}
+                    className="fb-pip-card fb-pip-desktop"
+                    aria-haspopup="dialog"
+                    aria-label={zh ? "播放 2026 Showreel 作品集" : "Play 2026 Showreel"}
+                    onMouseEnter={() => setPipHovered(true)}
+                    onMouseLeave={() => setPipHovered(false)}
+                    onFocus={() => setPipHovered(true)}
+                    onBlur={() => setPipHovered(false)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setShowreel(true);
+                    }}
+                  >
+                    <div className="fb-pip-media">
+                      <img
+                        src="/motion/assets/ghost-stories.webp"
+                        alt=""
+                        width={640}
+                        height={360}
+                        decoding="async"
+                      />
+                      {pipProject?.previewVideo ? (
+                        <HoverPreviewVideo src={pipProject.previewVideo} active={pipHovered} />
+                      ) : null}
+                      <span className="fb-pip-play" aria-hidden="true">
+                        <Play size={17} fill="currentColor" />
+                      </span>
+                      <span className="fb-pip-track" aria-hidden="true">
+                        <span className="fb-pip-played" />
+                        <span className="fb-pip-buffered" />
+                      </span>
+                    </div>
+                    <div className="fb-pip-meta">
+                      <span>{zh ? "观看作品集" : "WATCH SHOWREEL"}</span>
+                      <span>01:47</span>
+                    </div>
+                  </a>
+                </>
               )}
             </div>
 
@@ -780,8 +909,8 @@ export function MotionHome() {
             {utilitiesVisible && (
               <div className="motion-utilities">
                 <button type="button" onClick={() => setShowreel(true)}>{english ? "Play showreel ↗" : "播放作品集 ↗"}</button>
-                <button type="button" onClick={() => selectHeroStyle(heroStyle === "01" ? "03" : "01")}>
-                  {heroStyle === "01" ? (english ? "Hero 03" : "方案 03") : (english ? "Hero 01" : "方案 01")}
+                <button type="button" onClick={() => selectHeroStyle(nextHeroStyle)}>
+                  {english ? `Hero ${nextHeroStyle}` : `方案 ${nextHeroStyle}`}
                 </button>
                 <button type="button" onClick={() => { setLanguage(english ? "zh" : "en"); setNotice(""); }} aria-label={english ? "切换中文" : "Switch to English"}>{english ? "中文" : "EN"}</button>
                 <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused}>{paused ? (english ? "Play motion" : "播放动态") : (english ? "Pause motion" : "暂停动态")}</button>

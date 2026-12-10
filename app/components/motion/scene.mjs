@@ -1,13 +1,13 @@
 import { createFilmMaterial } from "./film-material.mjs";
 
 /** @typedef {'zh' | 'en'} MotionLanguage */
-/** @typedef {'01' | '03'} HeroStyle */
+/** @typedef {'01' | '03' | '04'} HeroStyle */
 /**
  * @typedef {Object} MotionSceneOptions
  * @property {string} [assetBase] Base URL for the scene's image assets.
  * @property {string} [heroVideoSrc] Reuse the site's existing hero video URL.
  * @property {MotionLanguage} [language]
- * @property {HeroStyle} [heroStyle] Initial hero layout style ("01" or "03").
+ * @property {HeroStyle} [heroStyle] Initial hero layout style ("01", "03", or "04").
  * @property {boolean} [reducedMotion] Keep the hero on its poster when true.
  */
 /**
@@ -35,7 +35,8 @@ export function createMotionScene(canvas, options = {}) {
   const view = doc.defaultView;
   const assetBase = (options.assetBase || "/motion/assets").replace(/\/$/, "");
   let language = options.language === "en" ? "en" : "zh";
-  let heroStyle = options.heroStyle === "03" ? "03" : "01";
+  const normalizeHeroStyle = (value) => (value === "03" || value === "04" ? value : "01");
+  let heroStyle = normalizeHeroStyle(options.heroStyle || "04");
   let previewAsset = null;
   const reducedMotion = Boolean(options.reducedMotion);
   let disposed = false;
@@ -323,10 +324,55 @@ export function createMotionScene(canvas, options = {}) {
   }
 
   function intro(t) {
+    const q = Q(t, 3.8, 7.1);
+    const frameAlpha = 1 - Q(t, 3.4, 4.8);
+
+    if (heroStyle === "04") {
+      // Concept 04: Full-Bleed Cinema Manifesto with velvet-crimson grading that lifts cleanly into 7.1s filmstrip
+      rect(0, 0, W, H, "#160306");
+      const cx = M(870, 800, q);
+      const cy = M(444, 450, q);
+      const w = M(1660, 1680, q);
+      const h = M(934, 945, q);
+      const left = cx - w / 2;
+      const top = cy - h / 2;
+
+      img("heroMotion", left, top, w, h);
+
+      if (frameAlpha > 0.01) {
+        g.save();
+        g.globalAlpha = frameAlpha;
+
+        // Left-to-right cinema darkroom wash: deepens bright crimson into luxury burgundy while preserving subject clarity
+        const sideWash = g.createLinearGradient(0, 0, W, 0);
+        sideWash.addColorStop(0, "rgba(18, 3, 6, 0.78)");
+        sideWash.addColorStop(0.36, "rgba(28, 4, 9, 0.56)");
+        sideWash.addColorStop(0.62, "rgba(28, 4, 9, 0.16)");
+        sideWash.addColorStop(0.84, "rgba(22, 3, 7, 0.24)");
+        sideWash.addColorStop(1, "rgba(14, 2, 5, 0.52)");
+        rect(0, 0, W, H, sideWash);
+
+        // Top nav legibility veil
+        const topVeil = g.createLinearGradient(0, 0, 0, 175);
+        topVeil.addColorStop(0, "rgba(12, 2, 4, 0.62)");
+        topVeil.addColorStop(1, "rgba(12, 2, 4, 0)");
+        rect(0, 0, W, 175, topVeil);
+
+        // Bottom manifesto & PiP floor vignette
+        const bottomVeil = g.createLinearGradient(0, 520, 0, H);
+        bottomVeil.addColorStop(0, "rgba(12, 2, 4, 0)");
+        bottomVeil.addColorStop(0.65, "rgba(14, 2, 5, 0.42)");
+        bottomVeil.addColorStop(1, "rgba(10, 2, 4, 0.74)");
+        rect(0, 520, W, H - 520, bottomVeil);
+
+        g.restore();
+      }
+      return;
+    }
+
     const isContactSheet = heroStyle === "03";
     rect(0, 0, W, H, isContactSheet ? "#08090a" : "#0b0b0c");
 
-    const q = Q(t, 3.8, 7.1);
     const startCx = isContactSheet ? 756 : 1102;
     const startCy = isContactSheet ? 340 : 449;
     const startW = isContactSheet ? 576 : 836;
@@ -338,8 +384,6 @@ export function createMotionScene(canvas, options = {}) {
     const h = M(startH, 945, q);
     const left = cx - w / 2;
     const top = cy - h / 2;
-
-    const frameAlpha = 1 - Q(t, 3.4, 4.8);
 
     // Subtle cinema floor backlight behind the active screening frame
     if (frameAlpha > 0.01) {
@@ -843,7 +887,7 @@ export function createMotionScene(canvas, options = {}) {
     },
     setHeroStyle(nextStyle) {
       if (disposed) return;
-      heroStyle = nextStyle === "03" ? "03" : "01";
+      heroStyle = normalizeHeroStyle(nextStyle);
       render(sceneTime);
     },
     setPreviewAsset(nextAsset) {
