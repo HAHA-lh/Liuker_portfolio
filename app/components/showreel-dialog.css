@@ -1,0 +1,122 @@
+@keyframes showreel-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes showreel-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.editorial-reel-dialog {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 3vw, 2.75rem);
+  background: rgba(8, 9, 10, 0.92);
+  backdrop-filter: blur(12px);
+  isolation: isolate;
+  animation: showreel-fade-in 200ms ease-out;
+}
+
+.editorial-reel-panel {
+  position: relative;
+  width: min(100%, 1440px);
+  background: #050505;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  animation: showreel-panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-reel-panel video {
+  display: block;
+  width: 100%;
+  max-height: 86svh;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #050505;
+}
+
+.editorial-reel-close {
+  position: absolute;
+  z-index: 3;
+  top: 0.85rem;
+  right: 0.85rem;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 50%;
+  background: rgba(10, 11, 12, 0.72);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.editorial-reel-close:hover,
+.editorial-reel-close:focus-visible {
+  background: #e21b24;
+  border-color: #e21b24;
+}
+
+.editorial-reel-status {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(5, 5, 5, 0.72);
+  color: #f4f2ed;
+  font-size: 0.9rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.editorial-reel-status.is-error {
+  pointer-events: auto;
+  background: rgba(5, 5, 5, 0.92);
+}
+
+.editorial-reel-error-box {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+  max-width: 380px;
+}
+
+.editorial-reel-retry {
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #fff;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.editorial-reel-retry:hover {
+  border-color: #e21b24;
+  background: #e21b24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-reel-dialog,
+  .editorial-reel-panel {
+    animation: none;
+  }
+}

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import "@fontsource/kanit/400.css";
+import "@fontsource/kanit/600.css";
+import "@fontsource/kanit/700.css";
 import ContactStudio from "./studio";
 import "./contact.css";
 

@@ -1,17 +1,20 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MEDIA_PRIORITY, selectShowreelVideoSource, unlockMediaPriority } from "../hero-media";
 import { useLanguage } from "../language";
 import { preparedVideoSource } from "../video-preload";
+import "./showreel-dialog.css";
 
 export function ShowreelDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { language } = useLanguage();
+  const zh = language === "zh";
   const closeRef = useRef<HTMLButtonElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoSource] = useState(() => selectShowreelVideoSource());
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -22,57 +25,87 @@ export function ShowreelDialog({ open, onClose }: { open: boolean; onClose: () =
     };
     document.body.classList.add("modal-open");
     window.addEventListener("keydown", onKeyDown);
-    window.setTimeout(() => closeRef.current?.focus(), 30);
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 30);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.classList.remove("modal-open");
       window.removeEventListener("keydown", onKeyDown);
       video?.pause();
     };
   }, [onClose, open]);
 
+  if (!open) return null;
+
+  const retry = () => {
+    setFailed(false);
+    setLoading(true);
+    const video = videoRef.current;
+    if (video) {
+      video.load();
+      video.play().catch(() => undefined);
+    }
+  };
+
   return (
-    <AnimatePresence>
-      {open ? (
-        <motion.div
-          className="editorial-reel-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-label="LIUKER Showreel"
-          onMouseDown={onClose}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+    <div
+      className="editorial-reel-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label="LIUKER Showreel"
+      onMouseDown={onClose}
+    >
+      <div
+        className="editorial-reel-panel"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <button
+          ref={closeRef}
+          type="button"
+          className="editorial-reel-close"
+          onClick={onClose}
+          aria-label={zh ? "关闭 Showreel" : "Close showreel"}
         >
-          <motion.div
-            className="editorial-reel-panel"
-            onMouseDown={(event) => event.stopPropagation()}
-            initial={{ opacity: 0, y: 28, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <button
-              ref={closeRef}
-              type="button"
-              className="editorial-reel-close"
-              onClick={onClose}
-              aria-label={language === "zh" ? "关闭 Showreel" : "Close showreel"}
-            >
-              <X size={20} />
-            </button>
-            <video
-              ref={videoRef}
-              src={preparedVideoSource(videoSource)}
-              controls
-              controlsList="nodownload"
-              autoPlay
-              playsInline
-              preload="metadata"
-              onLoadedData={() => unlockMediaPriority(MEDIA_PRIORITY.archive)}
-            />
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+          <X size={20} />
+        </button>
+
+        {loading && !failed ? (
+          <div className="editorial-reel-status" role="status">
+            <span>{zh ? "正在缓冲 Showreel…" : "Loading Showreel…"}</span>
+          </div>
+        ) : null}
+
+        {failed ? (
+          <div className="editorial-reel-status is-error" role="alert">
+            <div className="editorial-reel-error-box">
+              <p>{zh ? "当前网络加载作品集视频失败，请重试。" : "Unable to load the showreel right now. Please try again."}</p>
+              <button type="button" className="editorial-reel-retry" onClick={retry}>
+                {zh ? "重新加载" : "Retry"}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        <video
+          ref={videoRef}
+          src={preparedVideoSource(videoSource)}
+          poster="/motion/assets/hero.webp"
+          controls
+          controlsList="nodownload"
+          autoPlay
+          playsInline
+          preload="metadata"
+          onLoadedData={() => {
+            setLoading(false);
+            unlockMediaPriority(MEDIA_PRIORITY.archive);
+          }}
+          onCanPlay={() => setLoading(false)}
+          onPlaying={() => setLoading(false)}
+          onError={() => {
+            setLoading(false);
+            setFailed(true);
+          }}
+        />
+      </div>
+    </div>
   );
 }
