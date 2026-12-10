@@ -33,15 +33,15 @@ test("app/content.ts does not fall back to demo placeholder copy", () => {
   assert.match(contentTs, /SITE_ORIGIN\s*=\s*"https:\/\/liuker\.space"/);
 });
 
-test("homepage 9-grid has 9 distinct destinations and center card renders a label", () => {
+test("homepage contact-sheet and gallery have distinct destinations with no duplicate covers", () => {
   const motionHome = read("app/motion-home.tsx");
-  const hrefs = [...motionHome.matchAll(/href:\s*"([^"]+)"/g)].map((m) => m[1]).slice(0, 9);
-  assert.equal(hrefs.length, 9);
-  assert.equal(new Set(hrefs).size, 9, `9-grid contains duplicate links: ${hrefs.join(", ")}`);
-
-  const sceneMjs = read("app/components/motion/scene.mjs");
-  assert.match(sceneMjs, /LIUKER \/ 全部作品 ↗/);
-  assert.match(sceneMjs, /devicePixelRatio/);
+  const slugs = [...motionHome.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(slugs.length >= 11, "expected 3 hero contact-sheet slots + 8 selected gallery items");
+  const gallerySlugs = slugs.slice(3, 11);
+  assert.equal(gallerySlugs.length, 8);
+  assert.equal(new Set(gallerySlugs).size, 8, `gallery contains duplicate slugs: ${gallerySlugs.join(", ")}`);
+  assert.match(motionHome, /ContactSheetWordmark/);
+  assert.match(motionHome, /ShowreelDialog/);
 });
 
 test("root layout and ShowreelDialog stay lightweight without legacy CSS or framer-motion", () => {
