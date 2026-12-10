@@ -33,15 +33,28 @@ test("app/content.ts does not fall back to demo placeholder copy", () => {
   assert.match(contentTs, /SITE_ORIGIN\s*=\s*"https:\/\/liuker\.space"/);
 });
 
-test("homepage contact-sheet and gallery have distinct destinations with no duplicate covers", () => {
+test("homepage preserves 38s motion timeline with Concept 01 & 03 heroes and unique gallery cards", () => {
   const motionHome = read("app/motion-home.tsx");
-  const slugs = [...motionHome.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(slugs.length >= 11, "expected 3 hero contact-sheet slots + 8 selected gallery items");
-  const gallerySlugs = slugs.slice(3, 11);
-  assert.equal(gallerySlugs.length, 8);
-  assert.equal(new Set(gallerySlugs).size, 8, `gallery contains duplicate slugs: ${gallerySlugs.join(", ")}`);
+  const fallback = read("app/components/HomeStaticFallback.tsx");
+  const scene = read("app/components/motion/scene.mjs");
+
+  assert.match(motionHome, /createMotionScene/);
   assert.match(motionHome, /ContactSheetWordmark/);
   assert.match(motionHome, /ShowreelDialog/);
+  assert.match(scene, /setHeroStyle/);
+  assert.match(scene, /setPreviewAsset/);
+  assert.match(scene, /filmstrip\(t\)/);
+  assert.match(scene, /stylusWipe\(t\)/);
+
+  const workCardsBlock = motionHome.match(/const workCards\s*=\s*\[([\s\S]*?)\];/)?.[1] ?? "";
+  const workCardHrefs = [...workCardsBlock.matchAll(/href:\s*"(\/work[^"]*)"/g)].map((m) => m[1]);
+  assert.equal(workCardHrefs.length, 9);
+  assert.equal(new Set(workCardHrefs).size, 9, `motion 9-grid contains duplicate routes: ${workCardHrefs.join(", ")}`);
+
+  const galleryBlock = fallback.match(/SELECTED_GALLERY_ITEMS\s*=\s*\[([\s\S]*?)\]\.flatMap/)?.[1] ?? "";
+  const gallerySlugs = [...galleryBlock.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(gallerySlugs.length, 8);
+  assert.equal(new Set(gallerySlugs).size, 8, `static gallery contains duplicate slugs: ${gallerySlugs.join(", ")}`);
 });
 
 test("root layout and ShowreelDialog stay lightweight without legacy CSS or framer-motion", () => {

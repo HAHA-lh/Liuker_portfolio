@@ -1,13 +1,13 @@
 import { createFilmMaterial } from "./film-material.mjs";
-import { createHomeArtwork } from "./home-artwork.mjs";
-import { drawMetalMonitor } from "./monitor-material.mjs";
 
 /** @typedef {'zh' | 'en'} MotionLanguage */
+/** @typedef {'01' | '03'} HeroStyle */
 /**
  * @typedef {Object} MotionSceneOptions
  * @property {string} [assetBase] Base URL for the scene's image assets.
  * @property {string} [heroVideoSrc] Reuse the site's existing hero video URL.
  * @property {MotionLanguage} [language]
+ * @property {HeroStyle} [heroStyle] Initial hero layout style ("01" or "03").
  * @property {boolean} [reducedMotion] Keep the hero on its poster when true.
  */
 /**
@@ -15,6 +15,8 @@ import { drawMetalMonitor } from "./monitor-material.mjs";
  * @property {Promise<void>} ready Resolves after first-fold images/fonts are ready or have fallen back.
  * @property {(time: number) => void} setProgress Set the 0–38 second camera timeline.
  * @property {(language: MotionLanguage) => void} setLanguage
+ * @property {(style: HeroStyle) => void} setHeroStyle
+ * @property {(assetName: string | null) => void} setPreviewAsset
  * @property {(paused: boolean) => void} setPaused Host-controlled media pause.
  * @property {() => void} startLive Enable the looping hero video, subject to visibility.
  * @property {() => void} dispose Release callbacks, listeners and media resources.
@@ -33,6 +35,8 @@ export function createMotionScene(canvas, options = {}) {
   const view = doc.defaultView;
   const assetBase = (options.assetBase || "/motion/assets").replace(/\/$/, "");
   let language = options.language === "en" ? "en" : "zh";
+  let heroStyle = options.heroStyle === "03" ? "03" : "01";
+  let previewAsset = null;
   const reducedMotion = Boolean(options.reducedMotion);
   let disposed = false;
   let paused = false;
@@ -96,7 +100,6 @@ export function createMotionScene(canvas, options = {}) {
   for (const name of deferredNames) imgs[name] = fallbackImage(name);
 
   let paintFilm;
-  let homeArt;
   let sceneTime = 0;
   let live = false;
   let sceneReady = false;
@@ -165,7 +168,6 @@ export function createMotionScene(canvas, options = {}) {
   ]).then(() => {
     if (disposed) return;
     paintFilm = createFilmMaterial(imgs.filmAmber, imgs.filmPerf, dpr);
-    homeArt = createHomeArtwork({ amber: imgs.filmAmber, perf: imgs.filmPerf, poster: imgs.hero });
     sceneReady = true;
     render(sceneTime);
     manageVideo();
@@ -320,86 +322,56 @@ export function createMotionScene(canvas, options = {}) {
     g.restore();
   }
 
-  function monitor(x, y, w, stand = 1) {
-    drawMetalMonitor(g, { x, y, w, stand, drawScreen: (sx, sy, sw, sh) => img("heroMotion", sx, sy, sw, sh) });
-  }
-
-  function homeHeadline(s, x, y, width) {
-    g.save();
-    g.translate(x, y);
-    g.transform(1, 0, -0.17, 1, 0, 0);
-    g.font = '156px "LIUKER Display", Impact, "Arial Narrow", "Arial Black", sans-serif';
-    g.textAlign = "left";
-    g.textBaseline = "alphabetic";
-    g.fillStyle = "#080909";
-    g.scale(width / g.measureText(s).width, 1);
-    g.fillText(s, 0, 0);
-    g.restore();
-  }
-
-  function homePill(s, x, y, w, h, red = false) {
-    const ink = g.createLinearGradient(x, y, x, y + h);
-    ink.addColorStop(0, red ? "#f12029" : "#171916");
-    ink.addColorStop(1, red ? "#db101b" : "#050605");
-    round(x, y, w, h, h / 2, ink);
-    g.save();
-    g.strokeStyle = "#ffffff75";
-    g.lineWidth = 1;
-    g.beginPath();
-    g.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, h / 2);
-    g.stroke();
-    g.restore();
-    text(s, x + w / 2, y + h / 2 + 7, 19, "#fff", 600, "center");
-  }
-
   function intro(t) {
-    rect(0, 0, W, H, WHITE);
+    const isContactSheet = heroStyle === "03";
+    rect(0, 0, W, H, isContactSheet ? "#08090a" : "#0b0b0c");
+
     const q = Q(t, 3.8, 7.1);
-    const x = M(1165, 800, q);
-    const y = M(435, 450, q);
-    const w = M(680, 1680, q);
-    const a = 1 - Q(t, 3.4, 4.8);
-    homeArt.surface(g, a);
-    homeArt.filmAccent(g, a);
-    g.save();
-    g.globalAlpha = a;
-    rect(72, 195, 38, 6, "#e21b24");
-    text("INDEPENDENT VISUAL CREATOR", 126, 206, 17, "#292b27", 600);
-    homeHeadline("BEYOND", 70, 352, 447);
-    homeHeadline("THE", 70, 486, 232);
-    homeHeadline("FRAME", 70, 620, 426);
-    g.save();
-    g.translate(508, 598);
-    g.transform(1, 0, -0.17, 1, 0, 0);
-    rect(0, 0, 20, 22, "#e21b24");
-    g.restore();
-    text("创意，不止于画面。", 72, 686, 32, BLACK, 600);
-    text("影像 · AI / CGI · 动态设计", 74, 729, 20, "#53554e", 400);
-    homePill("播放作品集 ↗", 72, 772, 224, 58);
-    g.restore();
-    monitor(x, y, w, 1 - q);
-    if (a > 0) {
+    const startCx = isContactSheet ? 756 : 1102;
+    const startCy = isContactSheet ? 340 : 449;
+    const startW = isContactSheet ? 576 : 836;
+    const startH = isContactSheet ? 324 : 470;
+
+    const cx = M(startCx, 800, q);
+    const cy = M(startCy, 450, q);
+    const w = M(startW, 1680, q);
+    const h = M(startH, 945, q);
+    const left = cx - w / 2;
+    const top = cy - h / 2;
+
+    const frameAlpha = 1 - Q(t, 3.4, 4.8);
+
+    // Subtle cinema floor backlight behind the active screening frame
+    if (frameAlpha > 0.01) {
       g.save();
-      g.globalAlpha = a;
-      g.save();
-      g.translate(1060, 197);
-      g.transform(1, 0, -0.14, 1, 0, 0);
-      text("01 /", 0, 0, 37, "#e21b24", 800);
-      text("LIUKER IN MOTION", 90, -5, 17, "#252824", 600);
-      g.restore();
-      line(875, 810, 954, 810, "#5a5d5270");
-      text("从一个想法开始", 1120, 817, 17, "#33372f", 500, "right");
-      line(1144, 810, 1220, 810, "#5a5d5270");
-      homePill("ENTER ↵", 1290, 782, 198, 58, true);
+      g.globalAlpha = frameAlpha * 0.45;
+      const glow = g.createRadialGradient(cx, cy, w * 0.12, cx, cy, w * 0.78);
+      glow.addColorStop(0, "rgba(226, 27, 36, 0.14)");
+      glow.addColorStop(1, "rgba(11, 11, 12, 0)");
+      g.fillStyle = glow;
+      g.fillRect(0, 0, W, H);
       g.restore();
     }
-    if (t < 5.6) {
+
+    if (isContactSheet && frameAlpha > 0.01) {
       g.save();
-      g.globalAlpha = 1 - Q(t, 4.8, 5.6);
-      text("LIUKER", 72, 72, 42, BLACK, 900);
-      text("WORK", 671, 62, 19, BLACK, 700);
-      text("STUDIO", 802, 62, 19, BLACK, 700);
-      homePill("联系合作 ↗", 1325, 28, 209, 54);
+      g.globalAlpha = frameAlpha;
+      rect(left - 6, top - 6, w + 12, h + 12, "#0b0c0e");
+      g.strokeStyle = "rgba(255, 255, 255, 0.18)";
+      g.lineWidth = 1;
+      g.strokeRect(left - 5.5, top - 5.5, w + 11, h + 11);
+      g.restore();
+    }
+
+    const activeMedia = q < 0.01 && previewAsset && imgs[previewAsset] ? previewAsset : "heroMotion";
+    img(activeMedia, left, top, w, h);
+
+    if (frameAlpha > 0.01) {
+      g.save();
+      g.globalAlpha = frameAlpha;
+      g.strokeStyle = "rgba(255, 255, 255, 0.16)";
+      g.lineWidth = 1;
+      g.strokeRect(left + 0.5, top + 0.5, w - 1, h - 1);
       g.restore();
     }
   }
@@ -869,6 +841,16 @@ export function createMotionScene(canvas, options = {}) {
       language = nextLanguage === "en" ? "en" : "zh";
       render(sceneTime);
     },
+    setHeroStyle(nextStyle) {
+      if (disposed) return;
+      heroStyle = nextStyle === "03" ? "03" : "01";
+      render(sceneTime);
+    },
+    setPreviewAsset(nextAsset) {
+      if (disposed) return;
+      previewAsset = nextAsset || null;
+      if (sceneTime < 7.1) render(sceneTime);
+    },
     setPaused(nextPaused) {
       if (disposed) return;
       paused = Boolean(nextPaused);
@@ -906,7 +888,6 @@ export function createMotionScene(canvas, options = {}) {
       filmTextures.clear();
       fallbackImages.clear();
       paintFilm = null;
-      homeArt = null;
     },
   };
 }
