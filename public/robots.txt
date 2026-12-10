@@ -2,6 +2,8 @@
 User-agent: *
 Disallow: /media/
 
+Sitemap: https://liuker.space/sitemap.xml
+
 # Training and automated content-retrieval agents.
 User-agent: GPTBot
 User-agent: ChatGPT-User

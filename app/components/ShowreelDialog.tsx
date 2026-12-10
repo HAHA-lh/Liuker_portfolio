@@ -100,6 +100,9 @@ export function ShowreelDialog({ open, onClose }: { open: boolean; onClose: () =
           }}
           onCanPlay={() => setLoading(false)}
           onPlaying={() => setLoading(false)}
+          onTimeUpdate={() => {
+            if (loading) setLoading(false);
+          }}
           onError={() => {
             setLoading(false);
             setFailed(true);

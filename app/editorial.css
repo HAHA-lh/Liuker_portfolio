@@ -1,5 +1,5 @@
 .editorial-site {
-  --contact-red: #ee5b78;
+  --contact-red: var(--brand-red);
   position: relative;
   z-index: 1;
   width: 100%;
@@ -690,7 +690,7 @@
 
 /* Work index */
 .editorial-work-page {
-  padding-top: 84px;
+  padding-top: 0;
 }
 
 .editorial-work-index-head,
@@ -739,7 +739,7 @@
 .editorial-work-toolbar {
   position: sticky;
   z-index: 20;
-  top: 0;
+  top: 76px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -925,7 +925,7 @@
 
 /* Project detail */
 .editorial-detail {
-  padding-top: 84px;
+  padding-top: 0;
 }
 
 .editorial-detail-hero,

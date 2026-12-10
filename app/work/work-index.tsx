@@ -3,8 +3,7 @@
 import { ArrowUpRight, Grid2X2, List } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { EditorialHeader } from "../components/EditorialHeader";
-import { SplitLineReveal } from "../components/EditorialMotion";
+import { SiteHeader } from "../components/SiteHeader";
 import { getFeaturedProjects, isImageProject, projects, t, type Project } from "../content";
 import { useLanguage } from "../language";
 import { portfolioGroups } from "../portfolio-groups";
@@ -85,14 +84,14 @@ export function WorkIndex() {
 
   return (
     <main className="editorial-site editorial-work-page editorial-motion-pages">
-      <EditorialHeader />
+      <SiteHeader active="work" />
       <header className="editorial-work-index-head">
-        <p className="editorial-overline"><SplitLineReveal>LIUKER / ARCHIVE</SplitLineReveal></p>
-        <h1><SplitLineReveal>{language === "zh" ? "作品" : "Work"}</SplitLineReveal></h1>
+        <p className="editorial-overline">LIUKER / ARCHIVE</p>
+        <h1>{language === "zh" ? "作品" : "Work"}</h1>
         <p className="editorial-work-index-intro">
-          <SplitLineReveal>{language === "zh"
+          {language === "zh"
             ? "优先呈现商业影像、AI/CGI 与动态设计代表作，可按方向浏览全部 58 件归档。"
-            : "Selected commercial films, AI/CGI and motion works first, with full access to all 58 archived pieces."}</SplitLineReveal>
+            : "Selected commercial films, AI/CGI and motion works first, with full access to all 58 archived pieces."}
         </p>
       </header>
 

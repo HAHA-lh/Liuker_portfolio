@@ -3,8 +3,7 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import LazyVideo from "../../components/LazyVideo";
-import { EditorialHeader } from "../../components/EditorialHeader";
-import { SplitLineReveal } from "../../components/EditorialMotion";
+import { SiteHeader } from "../../components/SiteHeader";
 import { isImageProject, t, type Project } from "../../content";
 import { useLanguage } from "../../language";
 
@@ -22,7 +21,7 @@ export function WorkDetail({ project, nextProject }: { project: Project; nextPro
 
   return (
     <main className="editorial-site editorial-detail editorial-motion-pages">
-      <EditorialHeader />
+      <SiteHeader active="work" />
       <header className="editorial-detail-hero editorial-detail-hero--compact">
         <Link href="/work" className="editorial-back-link">
           <ArrowLeft size={17} /> <span>{zh ? "全部作品" : "All work"}</span>
@@ -31,7 +30,7 @@ export function WorkDetail({ project, nextProject }: { project: Project; nextPro
           <p className="editorial-overline">
             {`${t(project.category, language)} / ${project.year}${imageOnly ? (zh ? " · 平面概念" : " · Artwork") : project.duration ? ` · ${project.duration}` : ""}`}
           </p>
-          <h1><SplitLineReveal>{t(project.title, language)}</SplitLineReveal></h1>
+          <h1>{t(project.title, language)}</h1>
         </div>
       </header>
 

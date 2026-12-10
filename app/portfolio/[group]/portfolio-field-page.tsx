@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import Masonry, { type MasonryItem } from "../../components/Masonry";
+import { SiteHeader } from "../../components/SiteHeader";
 import { isImageProject, projects, siteContent, t, type Project } from "../../content";
 import { useLanguage } from "../../language";
 import {
@@ -14,37 +12,9 @@ import {
   portfolioGroups,
   type PortfolioGroupId,
 } from "../../portfolio-groups";
-import { ThemeToggle } from "../../theme";
+import "./portfolio-field.css";
 
-const ease = [0.25, 0.1, 0.25, 1] as const;
-const masonryHeights = [520, 410, 470, 390, 540, 430, 500, 380, 460, 560];
-
-function FieldLanguageToggle() {
-  const { language, setLanguage } = useLanguage();
-
-  return (
-    <div className="portfolio-field-language" aria-label="Language / 语言">
-      <button
-        type="button"
-        className={language === "zh" ? "is-active" : ""}
-        onClick={() => setLanguage("zh")}
-        aria-pressed={language === "zh"}
-      >
-        中
-      </button>
-      <button
-        type="button"
-        className={language === "en" ? "is-active" : ""}
-        onClick={() => setLanguage("en")}
-        aria-pressed={language === "en"}
-      >
-        EN
-      </button>
-    </div>
-  );
-}
-
-function PortfolioVideoModal({
+function PortfolioPreviewModal({
   project,
   onClose,
 }: {
@@ -52,6 +22,7 @@ function PortfolioVideoModal({
   onClose: () => void;
 }) {
   const { language } = useLanguage();
+  const zh = language === "zh";
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -60,188 +31,171 @@ function PortfolioVideoModal({
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
-      if (event.key !== "Tab") return;
-
-      const panel = document.querySelector<HTMLElement>(".portfolio-field-modal .modal-panel");
-      if (!panel) return;
-      const focusables = panel.querySelectorAll<HTMLElement>(
-        "button, a, video[controls], [tabindex]:not([tabindex='-1'])",
-      );
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
     };
-
     window.addEventListener("keydown", onKey);
-    window.setTimeout(() => closeRef.current?.focus(), 30);
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 30);
     return () => {
+      window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", onKey);
       document.body.classList.remove("modal-open");
     };
   }, [onClose, project]);
 
+  if (!project) return null;
+
   const stop = (event: MouseEvent<HTMLDivElement>) => event.stopPropagation();
+  const imageOnly = isImageProject(project);
 
   return (
-    <AnimatePresence>
-      {project && (
-        <motion.div
-          className="video-modal portfolio-field-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="portfolio-field-modal-title"
-          onMouseDown={onClose}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <motion.div
-            className="modal-panel"
-            onMouseDown={stop}
-            initial={{ opacity: 0, scale: 0.96, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97 }}
-            transition={{ duration: 0.35, ease }}
+    <div
+      className="pf-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="portfolio-field-modal-title"
+      onMouseDown={onClose}
+    >
+      <div className="pf-modal-panel" onMouseDown={stop}>
+        <div className="pf-modal-media">
+          <button
+            ref={closeRef}
+            type="button"
+            className="pf-modal-close"
+            onClick={onClose}
+            aria-label={zh ? "关闭预览" : "Close preview"}
           >
-            <div className="modal-video">
-              <button
-                ref={closeRef}
-                type="button"
-                className="modal-close"
-                onClick={onClose}
-                aria-label={language === "zh" ? "关闭播放器" : "Close player"}
-              >
-                <X size={19} />
-              </button>
-              {isImageProject(project) ? <img src={project.heroVideo || project.poster} alt={t(project.title, language)} style={{ width: "100%", maxHeight: "80svh", objectFit: "contain" }} /> : <video src={project.heroVideo} poster={project.poster || undefined} controls playsInline preload="metadata" />}
-            </div>
-            <div className="modal-footer">
-              <div>
-                <div className="eyebrow">{t(project.category, language)} · {project.year}</div>
-                <h2 id="portfolio-field-modal-title" className="modal-title">
-                  {t(project.title, language)}
-                </h2>
-              </div>
-              <Link className="primary-button" href={`/work/${project.slug}`}>
-                {language === "zh" ? "查看完整案例" : "View case study"}
-                <ArrowUpRight size={16} />
-              </Link>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            <X size={19} />
+          </button>
+          {imageOnly ? (
+            <img src={project.heroVideo || project.poster} alt={t(project.title, language)} />
+          ) : (
+            <video src={project.heroVideo} poster={project.poster || undefined} controls autoPlay playsInline preload="metadata" />
+          )}
+        </div>
+        <div className="pf-modal-footer">
+          <div>
+            <div className="pf-modal-eyebrow">{t(project.category, language)} · {project.year}</div>
+            <h2 id="portfolio-field-modal-title" className="pf-modal-title">
+              {t(project.title, language)}
+            </h2>
+          </div>
+          <Link className="pf-modal-cta" href={`/work/${project.slug}`}>
+            {zh ? "查看完整案例" : "View case study"}
+            <ArrowUpRight size={16} />
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
 
 export function PortfolioFieldPage({ groupId }: { groupId: PortfolioGroupId }) {
   const { language } = useLanguage();
-  const router = useRouter();
+  const zh = language === "zh";
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const group = getPortfolioGroup(groupId) ?? portfolioGroups[0];
   const groupProjects = getProjectsForPortfolioGroup(group);
-  const masonryItems: MasonryItem<Project>[] = groupProjects.map((project, index) => ({
-    id: `${group.id}-${project.slug}`,
-    img: project.poster || "/og.png",
-    height: masonryHeights[index % masonryHeights.length],
-    title: t(project.title, language),
-    category: t(project.category, language),
-    year: project.year,
-    imageOnly: isImageProject(project),
-    value: project,
-  }));
   const closeModal = useCallback(() => setActiveProject(null), []);
+
   const hasImages = groupProjects.some((project) => isImageProject(project));
   const hasVideos = groupProjects.some((project) => !isImageProject(project));
-  const countUnit = language === "zh"
+  const countUnit = zh
     ? (hasImages && !hasVideos ? "平面作品" : hasVideos && !hasImages ? "影像作品" : "件作品")
     : (hasImages && !hasVideos ? "Artworks" : hasVideos && !hasImages ? "Video works" : "Works");
 
   return (
-      <main className="site-shell portfolio-field-shell">
-        <header className="portfolio-field-nav container-wide">
-          <Link href="/" className="brand-mark" aria-label="LIUKER home">
-            <span className="brand-orb" />
-            {siteContent.name}
-          </Link>
-          <div className="portfolio-field-controls">
-            <Link href="/work" className="portfolio-field-back">
-              <ArrowLeft size={15} />
-              {language === "zh" ? "全部作品索引" : "All work"}
-            </Link>
-            <ThemeToggle />
-            <FieldLanguageToggle />
-          </div>
-        </header>
+    <main className="editorial-site pf-page">
+      <SiteHeader active="work" />
 
-        <section className="portfolio-field-hero container-wide">
-          <div className="portfolio-field-breadcrumb">
-            <Link href="/">LIUKER</Link>
-            <span>/</span>
-            <Link href="/work">{language === "zh" ? "全部作品" : "Work"}</Link>
-            <span>/</span>
-            <span>{group.index}</span>
-          </div>
+      <section className="pf-hero">
+        <div className="pf-breadcrumb">
+          <Link href="/">LIUKER</Link>
+          <span>/</span>
+          <Link href="/work">{zh ? "全部作品" : "Work"}</Link>
+          <span>/</span>
+          <span>{group.index}</span>
+        </div>
 
-          <div className="section-lead portfolio-field-lead">
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease }}
+        <div className="pf-lead">
+          <div>
+            <p className="editorial-overline">
+              {zh ? "作品方向" : "Discipline"} · {group.index}
+            </p>
+            <h1>{t(group.title, language)}</h1>
+            <p className="pf-description">{t(group.description, language)}</p>
+          </div>
+          <span className="pf-count">
+            {groupProjects.length} / {projects.length} · {countUnit}
+          </span>
+        </div>
+      </section>
+
+      <section className="pf-content" aria-label={t(group.title, language)}>
+        <nav className="pf-tabs" aria-label={zh ? "切换作品方向" : "Switch portfolio discipline"}>
+          {portfolioGroups.map((item) => (
+            <Link
+              key={item.id}
+              href={`/portfolio/${item.id}`}
+              className={item.id === group.id ? "is-active" : ""}
+              aria-current={item.id === group.id ? "page" : undefined}
             >
-              <div className="eyebrow">
-                {language === "zh" ? "当前作品方向" : "Selected discipline"} · {group.index}
-              </div>
-              <h1 className="portfolio-field-title">{t(group.title, language)}</h1>
-              <p className="portfolio-work-description">{t(group.description, language)}</p>
-            </motion.div>
-            <span className="section-count">
-              {groupProjects.length} / {projects.length} · {countUnit}
-            </span>
-          </div>
+              <span>{item.index}</span>
+              {t(item.title, language)}
+            </Link>
+          ))}
+        </nav>
 
-          <nav
-            className="portfolio-work-tabs portfolio-field-tabs"
-            aria-label={language === "zh" ? "切换作品方向" : "Switch portfolio discipline"}
-          >
-            {portfolioGroups.map((item) => (
-              <Link
-                key={item.id}
-                href={`/portfolio/${item.id}`}
-                className={item.id === group.id ? "is-active" : ""}
-                aria-current={item.id === group.id ? "page" : undefined}
-              >
-                <span>{item.index}</span>
-                {t(item.title, language)}
-              </Link>
-            ))}
-          </nav>
+        <div className="pf-grid">
+          {groupProjects.map((project, index) => {
+            const imageOnly = isImageProject(project);
+            return (
+              <article className="pf-card" key={project.slug}>
+                <div className="pf-media" style={{ background: project.visual }}>
+                  {project.poster ? (
+                    <img src={project.poster} alt={t(project.title, language)} loading="lazy" decoding="async" />
+                  ) : null}
+                  <div className="pf-card-actions">
+                    <button
+                      type="button"
+                      className="pf-preview-btn"
+                      onClick={() => setActiveProject(project)}
+                      aria-label={`${imageOnly ? (zh ? "查看大图" : "View image") : (zh ? "快速播放" : "Quick play")}: ${t(project.title, language)}`}
+                    >
+                      {imageOnly ? <ArrowUpRight size={14} /> : <Play size={14} fill="currentColor" />}
+                      {imageOnly ? (zh ? "查看大图" : "Preview") : (zh ? "播放" : "Play")}
+                    </button>
+                    <Link
+                      className="pf-detail-btn"
+                      href={`/work/${project.slug}`}
+                      aria-label={`${zh ? "案例详情" : "Case study"}: ${t(project.title, language)}`}
+                    >
+                      {zh ? "详情" : "Details"} <ArrowUpRight size={14} />
+                    </Link>
+                  </div>
+                </div>
+                <div className="pf-card-meta">
+                  <h2>
+                    <Link href={`/work/${project.slug}`}>{t(project.title, language)}</Link>
+                  </h2>
+                  <span className="pf-card-sub">{String(index + 1).padStart(2, "0")}</span>
+                </div>
+                <p className="pf-card-sub">
+                  {t(project.category, language)} · {project.year}{imageOnly ? (zh ? " · 平面设定" : " · Artwork") : project.duration ? ` · ${project.duration}` : ""}
+                </p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
 
-          <Masonry
-            key={`${group.id}-${language}`}
-            items={masonryItems}
-            onItemClick={setActiveProject}
-            onDetails={(project) => router.push(`/work/${project.slug}`)}
-            playLabel={language === "zh" ? "播放" : "Play"}
-            detailsLabel={language === "zh" ? "案例详情" : "Case study"}
-          />
-        </section>
+      <footer className="pf-footer">
+        <Link href="/work">
+          <ArrowLeft size={16} />
+          {zh ? "返回全部作品" : "Back to all work"}
+        </Link>
+        <span>© {new Date().getFullYear()} {siteContent.name}</span>
+      </footer>
 
-        <footer className="portfolio-field-footer container-wide">
-          <Link href="/work">
-            <ArrowLeft size={16} />
-            {language === "zh" ? "返回全部作品" : "Back to all work"}
-          </Link>
-          <span>© {new Date().getFullYear()} {siteContent.name}</span>
-        </footer>
-
-        <PortfolioVideoModal project={activeProject} onClose={closeModal} />
-      </main>
+      <PortfolioPreviewModal project={activeProject} onClose={closeModal} />
+    </main>
   );
 }

@@ -41,7 +41,7 @@ export default function ContactStudio() {
     setStatus(words("需求文件已生成，尚未发送。", "Brief downloaded. Not sent."));
   }
   return <main className="contact-studio">
-    <header className="cs-nav"><Link href="/" className="cs-logo">LIUKER</Link><span>INDEPENDENT CREATIVE / OPEN CONVERSATIONS</span><div><button onClick={() => setLanguage(zh ? "en" : "zh")} aria-label={zh ? "Switch to English" : "切换中文"}>{zh ? "EN" : "中文"}</button><Link href="/">{words("返回首页", "Back home")} ↗</Link></div></header>
+    <header className="cs-nav"><Link href="/" className="cs-logo">LIUKER<span aria-hidden="true">.</span></Link><span>INDEPENDENT CREATIVE / OPEN CONVERSATIONS</span><div><Link href="/work">{words("作品", "Work")}</Link><button type="button" onClick={() => setLanguage(zh ? "en" : "zh")} aria-label={zh ? "Switch to English" : "切换中文"}>{zh ? "EN" : "中文"}</button><Link href="/">{words("返回首页", "Back home")} ↗</Link></div></header>
     <section className="cs-intro">
       <div className="cs-opening"><p className="cs-eyebrow">CONTACT / START A CONVERSATION</p><h1>{words("好想法，", "Good ideas.")}<br />{words("值得一起", "Better")}<br /><em>{words("发生。", "together.")}</em></h1><p className="cs-lead">{words("不必等到想法完美。一个灵感、一份需求，或一句“我们试试”，就可以开始。", "An idea, a brief, or a simple “what if?” You don’t need all the answers to start a conversation.")}</p><a className="cs-start" href="#project-brief">{words("聊聊你的项目", "Tell me about your project")}<ArrowDown size={20}/></a></div>
       <a className="cs-poster" href="#project-brief" aria-label={words("开始整理项目需求", "Start your project brief")}>
@@ -78,6 +78,6 @@ export default function ContactStudio() {
         ))}
       </div>
     )}
-    <footer className="cs-footer"><Link href="/work">{words("再看一些作品", "Explore the work")} ↗</Link><span>LIUKER © {new Date().getFullYear()} / FOR A BRIGHTER TOMORROW.</span><a href="#">↑ {words("回到顶部", "Back to top")}</a></footer>
+    <footer className="cs-footer"><Link href="/work">{words("再看一些作品", "Explore the work")} ↗</Link><span>LIUKER © {new Date().getFullYear()} — BEYOND THE FRAME.</span><a href="#">↑ {words("回到顶部", "Back to top")}</a></footer>
   </main>;
 }

@@ -1,0 +1,133 @@
+.site-nav-header {
+  position: sticky;
+  top: 0;
+  z-index: 120;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.site-nav-inner {
+  width: min(100%, 1720px);
+  height: 76px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.site-nav-brand {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--mist);
+  white-space: nowrap;
+}
+
+.site-nav-brand-dot {
+  color: var(--brand-red);
+}
+
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.site-nav-links a {
+  padding: 0.35rem 0;
+  position: relative;
+  transition: color 180ms ease;
+}
+
+.site-nav-links a:hover,
+.site-nav-links a[aria-current="page"] {
+  color: var(--mist);
+}
+
+.site-nav-links a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--brand-red);
+}
+
+.site-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.site-nav-lang {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.42rem 0.78rem;
+  background: transparent;
+  color: var(--mist);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.site-nav-lang:hover {
+  border-color: var(--brand-red);
+  color: var(--brand-red);
+}
+
+.site-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.56rem 1.15rem;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.site-nav-cta:hover {
+  background: var(--brand-red);
+  color: #fff;
+}
+
+@media (max-width: 780px) {
+  .site-nav-inner {
+    height: auto;
+    min-height: 68px;
+    padding-block: 0.75rem;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .site-nav-links {
+    order: 3;
+    width: 100%;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--line);
+    justify-content: flex-start;
+    gap: 1.25rem;
+  }
+
+  .site-nav-cta {
+    padding: 0.48rem 0.9rem;
+  }
+}
