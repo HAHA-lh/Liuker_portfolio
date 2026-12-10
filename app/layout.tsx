@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const origin = "https://liuker.space";
 
   return {
+    metadataBase: new URL(origin),
     title: "LIUKER — Video Creator",
     description:
       "Film, motion design and AI/CGI work by LIUKER.",
@@ -22,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "LIUKER — Video Creator",
       description: "Selected moving-image work, process and experience.",
       type: "website",
+      url: origin,
       images: [{ url: `${origin}/og.png`, width: 1536, height: 1024 }],
     },
     twitter: {
@@ -30,7 +32,6 @@ export async function generateMetadata(): Promise<Metadata> {
       description: "Selected moving-image work, process and experience.",
       images: [`${origin}/og.png`],
     },
-    icons: { icon: "/og.png" },
   };
 }
 

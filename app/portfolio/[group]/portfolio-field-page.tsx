@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import ClickSpark from "../../components/ClickSpark";
 import Masonry, { type MasonryItem } from "../../components/Masonry";
-import { projects, siteContent, t, type Project } from "../../content";
+import { isImageProject, projects, siteContent, t, type Project } from "../../content";
 import { useLanguage } from "../../language";
 import {
   getPortfolioGroup,
@@ -120,11 +119,11 @@ function PortfolioVideoModal({
               >
                 <X size={19} />
               </button>
-              {/\.(webp|avif|png|jpe?g)(\?|$)/i.test(project.heroVideo) ? <img src={project.heroVideo} alt={t(project.title,language)} style={{width:"100%",maxHeight:"80svh",objectFit:"contain"}}/> : <video src={project.heroVideo} controls playsInline preload="metadata" />}
+              {isImageProject(project) ? <img src={project.heroVideo || project.poster} alt={t(project.title, language)} style={{ width: "100%", maxHeight: "80svh", objectFit: "contain" }} /> : <video src={project.heroVideo} poster={project.poster || undefined} controls playsInline preload="metadata" />}
             </div>
             <div className="modal-footer">
               <div>
-                <div className="eyebrow">DEMO / {t(project.category, language)}</div>
+                <div className="eyebrow">{t(project.category, language)} · {project.year}</div>
                 <h2 id="portfolio-field-modal-title" className="modal-title">
                   {t(project.title, language)}
                 </h2>
@@ -154,13 +153,17 @@ export function PortfolioFieldPage({ groupId }: { groupId: PortfolioGroupId }) {
     title: t(project.title, language),
     category: t(project.category, language),
     year: project.year,
-    imageOnly: /\.(webp|avif|png|jpe?g)(\?|$)/i.test(project.heroVideo),
+    imageOnly: isImageProject(project),
     value: project,
   }));
   const closeModal = useCallback(() => setActiveProject(null), []);
+  const hasImages = groupProjects.some((project) => isImageProject(project));
+  const hasVideos = groupProjects.some((project) => !isImageProject(project));
+  const countUnit = language === "zh"
+    ? (hasImages && !hasVideos ? "平面作品" : hasVideos && !hasImages ? "影像作品" : "件作品")
+    : (hasImages && !hasVideos ? "Artworks" : hasVideos && !hasImages ? "Video works" : "Works");
 
   return (
-    <ClickSpark sparkColor="#ff6a8b" sparkSize={12} sparkRadius={25} sparkCount={10} duration={480}>
       <main className="site-shell portfolio-field-shell">
         <header className="portfolio-field-nav container-wide">
           <Link href="/" className="brand-mark" aria-label="LIUKER home">
@@ -168,9 +171,9 @@ export function PortfolioFieldPage({ groupId }: { groupId: PortfolioGroupId }) {
             {siteContent.name}
           </Link>
           <div className="portfolio-field-controls">
-            <Link href="/#project-field" className="portfolio-field-back">
+            <Link href="/work" className="portfolio-field-back">
               <ArrowLeft size={15} />
-              {language === "zh" ? "返回三个方向" : "Back to three fields"}
+              {language === "zh" ? "全部作品索引" : "All work"}
             </Link>
             <ThemeToggle />
             <FieldLanguageToggle />
@@ -181,7 +184,7 @@ export function PortfolioFieldPage({ groupId }: { groupId: PortfolioGroupId }) {
           <div className="portfolio-field-breadcrumb">
             <Link href="/">LIUKER</Link>
             <span>/</span>
-            <Link href="/#project-field">{language === "zh" ? "三个方向" : "Three fields"}</Link>
+            <Link href="/work">{language === "zh" ? "全部作品" : "Work"}</Link>
             <span>/</span>
             <span>{group.index}</span>
           </div>
@@ -195,11 +198,11 @@ export function PortfolioFieldPage({ groupId }: { groupId: PortfolioGroupId }) {
               <div className="eyebrow">
                 {language === "zh" ? "当前作品方向" : "Selected discipline"} · {group.index}
               </div>
-              <h1 className="portfolio-field-title gradient-text">{t(group.title, language)}</h1>
+              <h1 className="portfolio-field-title">{t(group.title, language)}</h1>
               <p className="portfolio-work-description">{t(group.description, language)}</p>
             </motion.div>
             <span className="section-count">
-              {groupProjects.length} / {projects.length} · {language === "zh" ? "视频作品" : "Video works"}
+              {groupProjects.length} / {projects.length} · {countUnit}
             </span>
           </div>
 
@@ -231,15 +234,14 @@ export function PortfolioFieldPage({ groupId }: { groupId: PortfolioGroupId }) {
         </section>
 
         <footer className="portfolio-field-footer container-wide">
-          <Link href="/#project-field">
+          <Link href="/work">
             <ArrowLeft size={16} />
-            {language === "zh" ? "选择其他作品方向" : "Choose another discipline"}
+            {language === "zh" ? "返回全部作品" : "Back to all work"}
           </Link>
-          <span>© 2026 {siteContent.name}</span>
+          <span>© {new Date().getFullYear()} {siteContent.name}</span>
         </footer>
 
         <PortfolioVideoModal project={activeProject} onClose={closeModal} />
       </main>
-    </ClickSpark>
   );
 }

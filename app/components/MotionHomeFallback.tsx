@@ -13,6 +13,8 @@ const selectedWork = [
   { slug: "kinetic-type", image: "how.webp" },
   { slug: "silent-ad", image: "character.webp" },
   { slug: "project-2026-08-31-02", image: "shanhaijing.webp" },
+  { slug: "outline-of-wind", image: "vw-cc.webp" },
+  { slug: "ancient-time-travel-ghost-stories", image: "ghost-stories.webp" },
 ].flatMap(({ slug, image }) => {
   const project = projects.find((item) => item.slug === slug);
   return project ? [{ project, image }] : [];

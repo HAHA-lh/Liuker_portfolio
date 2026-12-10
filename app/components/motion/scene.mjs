@@ -38,7 +38,7 @@ const pendingLoads=new Set();
 const W=1600,H=900,BLACK='#101112',WHITE='#fafaf8',RED='#ff294f';
 canvas.width=W;canvas.height=H;
 const imgs={};
-const names=['ballantines','hero','honor','broadcast','how','character','shanhaijing','avatar'];
+const names=['ballantines','hero','honor','broadcast','how','character','shanhaijing','vw-cc','ghost-stories','avatar'];
 const fallbackImages=new Map();
 function fallbackImage(name){
  const kind=name==='filmAmber'?'amber':name==='filmPerf'?'perf':'project';
@@ -86,9 +86,16 @@ const english={
  '动态设计':'Motion design',
  '用节奏、形态与运动表达。':'Expression through rhythm and motion.',
  '影像作品':'Film',
+ '播 / 品牌短片':'BO / Brand film',
  '角色设计':'Character design',
+ '小电视 / 角色形象':'Bilibili TV / Character',
+ '山海经 × 白桃 / AI 影片':'Mountains & Seas / AI film',
  'LIUKER / 人物影像':'LIUKER / Character film',
+ 'LIUKER / 全部作品 ↗':'LIUKER / All work ↗',
  'HONOR / 视觉设计':'HONOR / Visual design',
+ 'HOW_Bra / 品牌影像':'HOW_Bra / Brand film',
+ '大众 CC / 三维视觉':'Volkswagen CC / 3D visual',
+ '古代穿越怪谈 / AI 影视':'Ancient Ghost Stories / AI film',
  '动态影像':'Motion graphics',
  '不同的世界，同一种好奇心。':'Different worlds. The same curiosity.',
  '原有作品素材 · 作品内容保持独立':'Film · AI / CGI · Motion design',
@@ -165,12 +172,12 @@ function timeline(t,drawMain=true){rect(0,0,W,H,WHITE);const p=Q(t,11,18),distan
  header();footer('03 / CREATIVE PROCESS','SCROLL TO FOLLOW THE FRAME');g.restore();
  return{z,pose};
 }
-const grid=[[-1,-1,'broadcast','影像作品'],[0,-1,'ballantines','百龄坛 / 品牌影片'],[1,-1,'character','角色设计'],[-1,0,'shanhaijing','AI / CGI'],[0,0,'heroMotion','LIUKER / 人物影像'],[1,0,'honor','HONOR / 视觉设计'],[-1,1,'how','动态影像'],[0,1,'character','角色设计'],[1,1,'broadcast','影像作品']];
+const grid=[[-1,-1,'broadcast','播 / 品牌短片'],[0,-1,'ballantines','百龄坛 / 品牌影片'],[1,-1,'character','小电视 / 角色形象'],[-1,0,'shanhaijing','山海经 × 白桃 / AI 影片'],[0,0,'heroMotion','LIUKER / 全部作品 ↗'],[1,0,'honor','HONOR / 视觉设计'],[-1,1,'how','HOW_Bra / 品牌影像'],[0,1,'vw-cc','大众 CC / 三维视觉'],[1,1,'ghost-stories','古代穿越怪谈 / AI 影视']];
 function gallery(t,mask=true){const transition=Q(t,18,21),z=M(.48,.46,Q(t,18,24)),ang=M(Math.PI/2,0,Q(t,18,21)),top=M(900,0,transition),cy=M(450,510,Q(t,18,22));
  if(t<21)timeline(Math.min(t,18),false);else rect(0,0,W,H,BLACK);
  g.save();if(mask){g.beginPath();g.rect(0,top,1600,900-top);g.clip()}rect(0,0,W,H,BLACK);
  for(const [col,row,n,label] of grid){if(col===0&&row===0)continue;const dx=col*660*z,dy=row*435*z,x=800+dx*Math.cos(ang)-dy*Math.sin(ang),y=cy+dx*Math.sin(ang)+dy*Math.cos(ang);card(n,x,y,610*z,343.125*z,ang,false);if(ang<.01)text(label,x-305*z,y+195*z,12,'#929697')}
- g.restore();card('heroMotion',800,cy,610*z,343.125*z,ang,false);
+ g.restore();card('heroMotion',800,cy,610*z,343.125*z,ang,false);if(ang<.01)text('LIUKER / 全部作品 ↗',800-305*z,cy+195*z,12,'#e7e5dd');
  const a=Q(t,21,22);g.save();g.globalAlpha=a;header(true);text('SELECTED WORK',65,176,58,WHITE,900);text('不同的世界，同一种好奇心。',1530,168,20,'#bbb',400,'right');footer('04 / SELECTED WORK','原有作品素材 · 作品内容保持独立');g.restore();
 }
 function about(t){rect(0,0,W,H,WHITE);header();text('THE PERSON',65,270,116,BLACK,900);text('BEHIND',65,390,116,BLACK,900);text('THE FRAME.',65,510,116,BLACK,900);

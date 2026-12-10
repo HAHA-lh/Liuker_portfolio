@@ -21,13 +21,13 @@ const chapters = [
 const workCards = [
   { col: -1, row: -1, href: "/work/quiet-tides", zh: "播", en: "BO" },
   { col: 0, row: -1, href: "/work/afterglow", zh: "百龄坛", en: "Ballantine’s" },
-  { col: 1, row: -1, href: "/work/silent-ad", zh: "小电视形象展示", en: "TV character" },
-  { col: -1, row: 0, href: "/work/project-2026-08-31-02", zh: "山海经 × 白桃饮料", en: "Mountains, seas & white peach" },
+  { col: 1, row: -1, href: "/work/silent-ad", zh: "小电视形象展示", en: "Bilibili TV Character" },
+  { col: -1, row: 0, href: "/work/project-2026-08-31-02", zh: "山海经 × 白桃饮料", en: "Classic of Mountains and Seas × White Peach" },
   { col: 0, row: 0, href: "/work", zh: "浏览全部作品", en: "Explore all work" },
   { col: 1, row: 0, href: "/work/orbital-form", zh: "华为荣耀", en: "HONOR" },
   { col: -1, row: 1, href: "/work/kinetic-type", zh: "HOW_Bra", en: "HOW_Bra" },
-  { col: 0, row: 1, href: "/work/silent-ad", zh: "小电视形象展示", en: "TV character" },
-  { col: 1, row: 1, href: "/work/quiet-tides", zh: "播", en: "BO" },
+  { col: 0, row: 1, href: "/work/outline-of-wind", zh: "大众 CC", en: "Volkswagen CC" },
+  { col: 1, row: 1, href: "/work/ancient-time-travel-ghost-stories", zh: "古代穿越怪谈", en: "Ancient Time-Travel Ghost Stories" },
 ];
 const box = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: `${x / 16}%`, top: `${y / 9}%`, width: `${w / 16}%`, height: `${h / 9}%` });
 const smooth = (p: number) => { const n = Math.min(1, Math.max(0, p)); return n * n * (3 - 2 * n); };
@@ -186,7 +186,7 @@ export function MotionHome() {
           </nav>
           <div className="motion-utilities">
             <button onClick={() => setShowreel(true)}>{english ? "Play showreel ↗" : "播放作品集 ↗"}</button>
-            <button onClick={() => setLanguage(english ? "zh" : "en")} aria-label={english ? "切换中文" : "Switch to English"}>{english ? "中文" : "EN"}</button>
+            <button onClick={() => { setLanguage(english ? "zh" : "en");setNotice(""); }} aria-label={english ? "切换中文" : "Switch to English"}>{english ? "中文" : "EN"}</button>
             <button onClick={() => setPaused(!paused)} aria-pressed={paused}>{paused ? (english ? "Play motion" : "播放动态") : (english ? "Pause motion" : "暂停动态")}</button>
             <button onClick={() => { setStaticView(true);scrollTo(0, 0); }}>{english ? "Simple view" : "简洁浏览"}</button>
           </div>

@@ -11,6 +11,9 @@ const services = [
   ["直播礼物", "Live gifts"], ["角色 / 平面设计", "Character / graphic"], ["其他创意", "Something else"],
 ];
 
+// 配置真实社媒主页链接后自动在页面底部显示
+const socialProfiles: Array<{ label: string; href: string }> = [];
+
 export default function ContactStudio() {
   const { language, setLanguage } = useLanguage();
   const zh = language === "zh";
@@ -65,7 +68,16 @@ export default function ContactStudio() {
         <button className="cs-download" onClick={copy}><Copy size={15}/>{words("复制合作需求", "Copy project brief")}</button><button className="cs-download" onClick={download}><Download size={15}/>{words("下载需求单 .TXT", "Download brief .TXT")}</button><p role="status" className="cs-status">{status}</p><p className="cs-disclosure">{words("邮箱按钮会打开你的邮件应用，需自行确认发送。本页不会自动发送或保存个人信息；也可复制需求，通过微信联系。", "The email button opens your mail app for you to review and send. This page does not send or store your details. You can also copy the brief to WeChat.")}</p></aside></div>
     </section>
     <section className="cs-process"><p className="cs-eyebrow">02 / WHAT HAPPENS NEXT</p><div>{[["聊想法", "Connect", "明确目标、受众与交付内容。", "Define the goal, audience and deliverables."],["定方向", "Shape", "讨论视觉方向、范围与时间计划。", "Discuss visual direction, scope and timing."],["让它发生", "Create", "从概念到画面，一起推进创作。", "Bring the concept to life, together."]].map((s,i)=><article key={s[1]}><span>0{i+1} /</span><h3>{s[zh?0:1]}<ArrowUpRight/></h3><p>{s[zh?2:3]}</p></article>)}</div></section>
-    <div className="cs-social"><span>ELSEWHERE /</span>{["B站 BILIBILI", "抖音 DOUYIN", "小红书 RED"].map(s=><span key={s}>{s}<small>{words("链接待补充", "Link coming soon")}</small></span>)}</div>
+    {socialProfiles.length > 0 && (
+      <div className="cs-social">
+        <span>ELSEWHERE /</span>
+        {socialProfiles.map((profile) => (
+          <a key={profile.label} href={profile.href} target="_blank" rel="noopener noreferrer">
+            {profile.label} ↗
+          </a>
+        ))}
+      </div>
+    )}
     <footer className="cs-footer"><Link href="/work">{words("再看一些作品", "Explore the work")} ↗</Link><span>LIUKER © {new Date().getFullYear()} / FOR A BRIGHTER TOMORROW.</span><a href="#">↑ {words("回到顶部", "Back to top")}</a></footer>
   </main>;
 }

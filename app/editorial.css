@@ -793,22 +793,13 @@
 
 .editorial-work-results.is-grid {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: clamp(3rem, 6vw, 7rem) clamp(1.2rem, 2vw, 2.5rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.5rem, 4.5vw, 5rem) clamp(1.25rem, 2.2vw, 2.5rem);
   padding-top: 1.5rem;
 }
 
 .editorial-work-results.is-grid .editorial-index-project {
-  grid-column: span 6;
-}
-
-.editorial-work-results.is-grid .editorial-index-project:nth-child(4n + 2),
-.editorial-work-results.is-grid .editorial-index-project:nth-child(4n + 3) {
-  grid-column: span 6;
-}
-
-.editorial-work-results.is-grid .editorial-index-project:nth-child(4n + 2) {
-  grid-column-start: auto;
+  min-width: 0;
 }
 
 .editorial-work-summary { display:flex; justify-content:space-between; gap:1rem; padding-top:1.2rem; color:var(--text-muted); font-size:.8rem; }
@@ -826,9 +817,24 @@
 }
 
 .editorial-index-media {
+  position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 10;
   background: #17171a;
+}
+
+.editorial-index-badge {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  padding: 0.24rem 0.55rem;
+  border-radius: 3px;
+  background: rgba(16, 17, 18, 0.78);
+  color: #f4f2ed;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
 }
 
 .editorial-index-media img {
@@ -923,7 +929,10 @@
 }
 
 .editorial-detail-hero,
+.editorial-detail-stage-wrap,
+.editorial-detail-overview,
 .editorial-detail-story,
+.editorial-detail-inquiry,
 .editorial-detail-frames,
 .editorial-final-film,
 .editorial-next-project {
@@ -935,6 +944,94 @@
 .editorial-detail-hero {
   padding-top: clamp(4rem, 8vw, 8rem);
   padding-bottom: clamp(4rem, 7vw, 7rem);
+}
+
+.editorial-detail-hero--compact {
+  padding-top: clamp(2rem, 4vw, 4rem);
+  padding-bottom: clamp(1.75rem, 3vw, 2.75rem);
+}
+
+.editorial-detail-hero--compact .editorial-detail-title-row {
+  margin-top: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.editorial-detail-hero--compact .editorial-detail-title-row h1 {
+  max-width: 24ch;
+  margin-top: 0.85rem;
+  font-size: clamp(2.2rem, 4.8vw, 4.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.editorial-detail-stage-wrap {
+  padding-bottom: clamp(2.5rem, 4.5vw, 4.5rem);
+}
+
+.editorial-detail-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 78svh;
+  overflow: hidden;
+  background: #050505;
+  border: 1px solid var(--line);
+}
+
+.editorial-detail-stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #050505;
+}
+
+.editorial-detail-stage.is-artwork {
+  aspect-ratio: auto;
+  max-height: none;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 2vw, 2rem);
+  background: #101112;
+}
+
+.editorial-detail-stage.is-artwork img {
+  display: block;
+  width: 100%;
+  max-height: 82svh;
+  object-fit: contain;
+}
+
+.editorial-detail-overview {
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.editorial-detail-overview .editorial-detail-intro {
+  margin-top: 0;
+}
+
+.editorial-detail-overview .editorial-detail-intro.is-meta-only {
+  grid-template-columns: minmax(0, 760px);
+}
+
+.editorial-detail-inquiry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem 2.5rem;
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.editorial-detail-inquiry h2 {
+  margin-top: 0.75rem;
+  max-width: 32ch;
+  font-size: clamp(1.35rem, 2.3vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
 }
 
 .editorial-back-link {
@@ -1206,10 +1303,8 @@
     grid-column: 2;
   }
 
-  .editorial-work-results.is-grid .editorial-index-project,
-  .editorial-work-results.is-grid .editorial-index-project:nth-child(4n + 2),
-  .editorial-work-results.is-grid .editorial-index-project:nth-child(4n + 3) {
-    grid-column: span 12;
+  .editorial-work-results.is-grid {
+    grid-template-columns: 1fr;
   }
 
   .editorial-work-results.is-list .editorial-index-project {
