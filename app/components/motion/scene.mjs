@@ -1,13 +1,11 @@
 import { createFilmMaterial } from "./film-material.mjs";
 
 /** @typedef {'zh' | 'en'} MotionLanguage */
-/** @typedef {'01' | '03' | '04'} HeroStyle */
 /**
  * @typedef {Object} MotionSceneOptions
  * @property {string} [assetBase] Base URL for the scene's image assets.
  * @property {string} [heroVideoSrc] Reuse the site's existing hero video URL.
  * @property {MotionLanguage} [language]
- * @property {HeroStyle} [heroStyle] Initial hero layout style ("01", "03", or "04").
  * @property {boolean} [reducedMotion] Keep the hero on its poster when true.
  */
 /**
@@ -15,7 +13,6 @@ import { createFilmMaterial } from "./film-material.mjs";
  * @property {Promise<void>} ready Resolves after first-fold images/fonts are ready or have fallen back.
  * @property {(time: number) => void} setProgress Set the 0–38 second camera timeline.
  * @property {(language: MotionLanguage) => void} setLanguage
- * @property {(style: HeroStyle) => void} setHeroStyle
  * @property {(assetName: string | null) => void} setPreviewAsset
  * @property {(paused: boolean) => void} setPaused Host-controlled media pause.
  * @property {() => void} startLive Enable the looping hero video, subject to visibility.
@@ -35,8 +32,6 @@ export function createMotionScene(canvas, options = {}) {
   const view = doc.defaultView;
   const assetBase = (options.assetBase || "/motion/assets").replace(/\/$/, "");
   let language = options.language === "en" ? "en" : "zh";
-  const normalizeHeroStyle = (value) => (value === "03" || value === "04" ? value : "01");
-  let heroStyle = normalizeHeroStyle(options.heroStyle || "04");
   let previewAsset = null;
   const reducedMotion = Boolean(options.reducedMotion);
   let disposed = false;
@@ -324,68 +319,19 @@ export function createMotionScene(canvas, options = {}) {
   }
 
   function intro(t) {
+    // Concept 01: Swiss Digital Screening Room transitioning cleanly into the 7.1s 35mm filmstrip
+    rect(0, 0, W, H, "#0b0b0c");
+
     const q = Q(t, 3.8, 7.1);
     const frameAlpha = 1 - Q(t, 3.4, 4.8);
 
-    if (heroStyle === "04") {
-      // Concept 04: Full-Bleed Cinema Manifesto with velvet-crimson grading that lifts cleanly into 7.1s filmstrip
-      rect(0, 0, W, H, "#160306");
-      const cx = M(870, 800, q);
-      const cy = M(444, 450, q);
-      const w = M(1660, 1680, q);
-      const h = M(934, 945, q);
-      const left = cx - w / 2;
-      const top = cy - h / 2;
-
-      img("heroMotion", left, top, w, h);
-
-      if (frameAlpha > 0.01) {
-        g.save();
-        g.globalAlpha = frameAlpha;
-
-        // Left-to-right cinema darkroom wash: deepens bright crimson into luxury burgundy while preserving subject clarity
-        const sideWash = g.createLinearGradient(0, 0, W, 0);
-        sideWash.addColorStop(0, "rgba(18, 3, 6, 0.78)");
-        sideWash.addColorStop(0.36, "rgba(28, 4, 9, 0.56)");
-        sideWash.addColorStop(0.62, "rgba(28, 4, 9, 0.16)");
-        sideWash.addColorStop(0.84, "rgba(22, 3, 7, 0.24)");
-        sideWash.addColorStop(1, "rgba(14, 2, 5, 0.52)");
-        rect(0, 0, W, H, sideWash);
-
-        // Top nav legibility veil
-        const topVeil = g.createLinearGradient(0, 0, 0, 175);
-        topVeil.addColorStop(0, "rgba(12, 2, 4, 0.62)");
-        topVeil.addColorStop(1, "rgba(12, 2, 4, 0)");
-        rect(0, 0, W, 175, topVeil);
-
-        // Bottom manifesto & PiP floor vignette
-        const bottomVeil = g.createLinearGradient(0, 520, 0, H);
-        bottomVeil.addColorStop(0, "rgba(12, 2, 4, 0)");
-        bottomVeil.addColorStop(0.65, "rgba(14, 2, 5, 0.42)");
-        bottomVeil.addColorStop(1, "rgba(10, 2, 4, 0.74)");
-        rect(0, 520, W, H - 520, bottomVeil);
-
-        g.restore();
-      }
-      return;
-    }
-
-    const isContactSheet = heroStyle === "03";
-    rect(0, 0, W, H, isContactSheet ? "#08090a" : "#0b0b0c");
-
-    const startCx = isContactSheet ? 756 : 1102;
-    const startCy = isContactSheet ? 340 : 449;
-    const startW = isContactSheet ? 576 : 836;
-    const startH = isContactSheet ? 324 : 470;
-
-    const cx = M(startCx, 800, q);
-    const cy = M(startCy, 450, q);
-    const w = M(startW, 1680, q);
-    const h = M(startH, 945, q);
+    const cx = M(1102, 800, q);
+    const cy = M(449, 450, q);
+    const w = M(836, 1680, q);
+    const h = M(470, 945, q);
     const left = cx - w / 2;
     const top = cy - h / 2;
 
-    // Subtle cinema floor backlight behind the active screening frame
     if (frameAlpha > 0.01) {
       g.save();
       g.globalAlpha = frameAlpha * 0.45;
@@ -397,22 +343,18 @@ export function createMotionScene(canvas, options = {}) {
       g.restore();
     }
 
-    if (isContactSheet && frameAlpha > 0.01) {
-      g.save();
-      g.globalAlpha = frameAlpha;
-      rect(left - 6, top - 6, w + 12, h + 12, "#0b0c0e");
-      g.strokeStyle = "rgba(255, 255, 255, 0.18)";
-      g.lineWidth = 1;
-      g.strokeRect(left - 5.5, top - 5.5, w + 11, h + 11);
-      g.restore();
-    }
-
     const activeMedia = q < 0.01 && previewAsset && imgs[previewAsset] ? previewAsset : "heroMotion";
     img(activeMedia, left, top, w, h);
 
     if (frameAlpha > 0.01) {
       g.save();
       g.globalAlpha = frameAlpha;
+      // Subtle floor gradient inside the screening window for bottom dock contrast without dimming the subject
+      const dockVeil = g.createLinearGradient(0, top + h * 0.68, 0, top + h);
+      dockVeil.addColorStop(0, "rgba(8, 9, 11, 0)");
+      dockVeil.addColorStop(1, "rgba(8, 9, 11, 0.46)");
+      rect(left, top + h * 0.68, w, h * 0.32, dockVeil);
+
       g.strokeStyle = "rgba(255, 255, 255, 0.16)";
       g.lineWidth = 1;
       g.strokeRect(left + 0.5, top + 0.5, w - 1, h - 1);
@@ -883,11 +825,6 @@ export function createMotionScene(canvas, options = {}) {
     setLanguage(nextLanguage) {
       if (disposed) return;
       language = nextLanguage === "en" ? "en" : "zh";
-      render(sceneTime);
-    },
-    setHeroStyle(nextStyle) {
-      if (disposed) return;
-      heroStyle = normalizeHeroStyle(nextStyle);
       render(sceneTime);
     },
     setPreviewAsset(nextAsset) {

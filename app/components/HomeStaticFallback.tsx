@@ -3,49 +3,16 @@
 import { ArrowUpRight, Play } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ContactSheetWordmark } from "./ContactSheetWordmark";
 import { projects, siteContent, t, type Project } from "../content";
 import { SHOWREEL_VIDEO_SRC } from "../hero-media";
 import { useLanguage } from "../language";
 import { playExclusivePreview, releaseExclusivePreview } from "../media-runtime";
-
-export type HeroStyle = "01" | "03" | "04";
 
 export const SCREENING_INDEX_ITEMS = [
   { index: "01", slug: "afterglow", asset: "ballantines", zh: "百龄坛", en: "BALLANTINE'S", duration: "0:31" },
   { index: "02", slug: "outline-of-wind", asset: "vw-cc", zh: "大众 CC", en: "VOLKSWAGEN CC", duration: "1:42" },
   { index: "03", slug: "orbital-form", asset: "honor", zh: "华为荣耀", en: "HONOR", duration: "1:56" },
   { index: "04", slug: "ancient-time-travel-ghost-stories", asset: "ghost-stories", zh: "古代穿越怪谈", en: "GHOST STORIES", duration: "1:46" },
-] as const;
-
-export const CONTACT_SHEET_SLOTS = [
-  {
-    slotClass: "cs-slot-bl",
-    index: "02",
-    slug: "outline-of-wind",
-    poster: "/motion/assets/vw-cc.webp",
-    labelZh: "大众 CC",
-    labelEn: "VW CC",
-    depth: 0.7,
-  },
-  {
-    slotClass: "cs-slot-tr",
-    index: "03",
-    slug: "ancient-time-travel-ghost-stories",
-    poster: "/motion/assets/ghost-stories.webp",
-    labelZh: "古代穿越怪谈",
-    labelEn: "GHOST STORIES",
-    depth: -0.8,
-  },
-  {
-    slotClass: "cs-slot-br",
-    index: "04",
-    slug: "quiet-tides",
-    poster: "/motion/assets/broadcast.webp",
-    labelZh: "播 BO",
-    labelEn: "BO — BRAND FILM",
-    depth: 0.9,
-  },
 ] as const;
 
 export const SELECTED_GALLERY_ITEMS = [
@@ -99,15 +66,7 @@ const DISCIPLINES = [
 
 const CLIENTS = ["BMW", "BALLANTINE'S", "HONOR", "MERCEDES-BENZ SMART", "VOLKSWAGEN", "PHILIPS", "LUX", "TWININGS"];
 
-export function HoverPreviewVideo({
-  src,
-  active,
-  className = "cs-frame-preview",
-}: {
-  src: string;
-  active: boolean;
-  className?: string;
-}) {
+function HoverPreviewVideo({ src, active }: { src: string; active: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -136,7 +95,7 @@ export function HoverPreviewVideo({
   return (
     <video
       ref={ref}
-      className={`${className}${active && playing ? " is-visible" : ""}`}
+      className={`cs-frame-preview${active && playing ? " is-visible" : ""}`}
       muted
       loop
       playsInline
@@ -192,15 +151,11 @@ function SelectedWorkCard({
 }
 
 export function HomeStaticFallback({
-  heroStyle,
-  onSelectHeroStyle,
   onOpenShowreel,
   onCopyWechat,
   canEnableMotion,
   onEnableMotion,
 }: {
-  heroStyle: HeroStyle;
-  onSelectHeroStyle: (style: HeroStyle) => void;
   onOpenShowreel: () => void;
   onCopyWechat: () => void;
   canEnableMotion: boolean;
@@ -225,19 +180,6 @@ export function HomeStaticFallback({
         </nav>
 
         <div className="cs-topbar-right">
-          <div className="cs-mode-switch" role="group" aria-label={zh ? "切换首屏方案" : "Switch hero layout"}>
-            {(["01", "03", "04"] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={heroStyle === mode ? "is-active" : undefined}
-                onClick={() => onSelectHeroStyle(mode)}
-                aria-pressed={heroStyle === mode}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
           <button
             type="button"
             className="cs-lang-btn"
@@ -247,37 +189,43 @@ export function HomeStaticFallback({
             {zh ? "EN" : "中文"}
           </button>
           <Link href="/contact" className="cs-contact-pill">
-            {zh ? "联系合作" : "LET'S TALK"}
+            {zh ? "联系合作" : "LET’S TALK"}
             <ArrowUpRight size={13} aria-hidden="true" />
           </Link>
         </div>
       </header>
 
-      {heroStyle === "04" ? (
-        <section className="cs-static-fullbleed" aria-label={zh ? "全屏宽银幕首屏" : "Full-bleed cinema manifesto"}>
-          <img
-            className="cs-static-fb-bg"
-            src="/motion/assets/hero.webp"
-            alt={zh ? "LIUKER 2026 作品集主角画面" : "LIUKER 2026 featured showreel frame"}
-            width={1600}
-            height={900}
-            fetchPriority="high"
-          />
-          <div className="cs-static-fb-scrim" aria-hidden="true" />
+      <section className="cs-static-screening" aria-label={zh ? "瑞士影院暗室首屏" : "Digital screening room"}>
+        <div className="cs-static-screening-grid">
+          <div className="cs-static-screening-copy">
+            <p className="cs-screening-eyebrow">
+              {zh ? "独立视觉创作者" : "INDEPENDENT VISUAL CREATOR"}
+            </p>
+            <h1 className="cs-screening-title">
+              BEYOND<br />THE FRAME
+            </h1>
+            <p className="cs-screening-sub">
+              {zh ? "影像 · AI / CGI · 动态导演" : "Film · AI / CGI · Motion Direction"}
+            </p>
+          </div>
 
-          <div className="cs-static-fb-content">
-            <div className="cs-static-fb-copy">
-              <h1 className="cs-static-fb-title">
-                BEYOND<br />THE FRAME
-              </h1>
-              <p className="cs-static-fb-sub">
-                {zh ? "独立视觉创作者 — 影像 · AI / CGI · 动态设计" : "INDEPENDENT VISUAL CREATOR — FILM · AI / CGI · MOTION"}
-              </p>
+          <div className="cs-static-screening-frame">
+            <div className="cs-rec-badge" aria-hidden="true">
+              <span className="cs-rec-dot" />
+              <span>REC 24FPS</span>
+              <span>00:01:47</span>
             </div>
-
+            <img
+              src="/motion/assets/hero.webp"
+              alt={zh ? "LIUKER 2026 作品集主角画面" : "LIUKER 2026 featured showreel frame"}
+              width={1600}
+              height={900}
+              fetchPriority="high"
+            />
+            <div className="cs-static-frame-veil" aria-hidden="true" />
             <a
               href={SHOWREEL_VIDEO_SRC}
-              className="fb-pip-card cs-static-fb-pip"
+              className="cs-play-trigger"
               aria-haspopup="dialog"
               aria-label={zh ? "播放 2026 Showreel 作品集" : "Play 2026 Showreel"}
               onClick={(event) => {
@@ -285,173 +233,34 @@ export function HomeStaticFallback({
                 onOpenShowreel();
               }}
             >
-              <div className="fb-pip-media">
-                <img
-                  src="/motion/assets/ghost-stories.webp"
-                  alt=""
-                  width={640}
-                  height={360}
-                  decoding="async"
-                />
-                <span className="fb-pip-play" aria-hidden="true">
-                  <Play size={16} fill="currentColor" />
+              <span className="cs-play-dock">
+                <span className="cs-play-disc" aria-hidden="true">
+                  <Play size={13} fill="currentColor" strokeWidth={0} />
                 </span>
-                <span className="fb-pip-track" aria-hidden="true">
-                  <span className="fb-pip-played" />
-                  <span className="fb-pip-buffered" />
+                <span className="cs-play-copy">
+                  <strong>{zh ? "播放作品集" : "PLAY SHOWREEL"}</strong>
+                  <small>2026 REEL · 01:47</small>
                 </span>
-              </div>
-              <div className="fb-pip-meta">
-                <span>{zh ? "观看作品集" : "WATCH SHOWREEL"}</span>
-                <span>01:47</span>
-              </div>
-            </a>
-          </div>
-        </section>
-      ) : heroStyle === "01" ? (
-        <section className="cs-static-screening" aria-label={zh ? "瑞士影院暗室首屏" : "Digital screening room"}>
-          <div className="cs-static-screening-grid">
-            <div className="cs-static-screening-copy">
-              <p className="cs-screening-eyebrow">
-                {zh ? "独立视觉创作者" : "INDEPENDENT VISUAL CREATOR"}
-              </p>
-              <h1 className="cs-screening-title">
-                BEYOND<br />THE FRAME
-              </h1>
-              <p className="cs-screening-sub">
-                {zh ? "影像 · AI / CGI · 动态导演" : "Film · AI / CGI · Motion Direction"}
-              </p>
-            </div>
-
-            <div className="cs-static-screening-frame">
-              <div className="cs-rec-badge" aria-hidden="true">
-                <span className="cs-rec-dot" />
-                <span>REC 24FPS</span>
-                <span>00:01:47</span>
-              </div>
-              <img
-                src="/motion/assets/hero.webp"
-                alt={zh ? "LIUKER 2026 作品集主角画面" : "LIUKER 2026 featured showreel frame"}
-                width={1600}
-                height={900}
-                fetchPriority="high"
-              />
-              <a
-                href={SHOWREEL_VIDEO_SRC}
-                className="cs-play-trigger"
-                aria-haspopup="dialog"
-                aria-label={zh ? "播放 2026 Showreel 作品集" : "Play 2026 Showreel"}
-                onClick={(event) => {
-                  event.preventDefault();
-                  onOpenShowreel();
-                }}
-              >
-                <span className="cs-play-ring">
-                  <span>{zh ? "播放作品集" : "PLAY REEL"}</span>
-                  <Play size={13} fill="currentColor" aria-hidden="true" />
-                </span>
-              </a>
-            </div>
-          </div>
-
-          <div className="cs-static-screening-index">
-            <div className="cs-static-index-links">
-              {SCREENING_INDEX_ITEMS.map((item) => (
-                <Link key={item.slug} href={`/work/${item.slug}`} prefetch={false} className="cs-static-index-item">
-                  <span>{item.index}</span>
-                  <strong>{zh ? item.zh : item.en}</strong>
-                </Link>
-              ))}
-            </div>
-            <a href="#project-field" className="cs-static-scroll-link">
-              {zh ? "向下浏览 ↓" : "SCROLL ↓"}
-            </a>
-          </div>
-        </section>
-      ) : (
-        <section className="cs-hero" aria-label={zh ? "导演审片台" : "Director's contact sheet"}>
-          <div className="cs-hero-foot">
-            <div className="cs-hero-meta">
-              <span>
-                {zh
-                  ? "独立视觉创作者 · 品牌影片 / AI·CGI / 动态设计"
-                  : "DIRECTOR · AI / CGI · MOTION DESIGN — SHANGHAI"}
+                <ArrowUpRight className="cs-play-arrow" size={14} aria-hidden="true" />
               </span>
-              <div className="cs-hero-meta-actions">
-                <Link href="/work">{zh ? `全部 ${projects.length} 件归档 ↗` : `ARCHIVE (${projects.length}) ↗`}</Link>
-              </div>
-            </div>
-            <h1 className="sr-only">LIUKER — BEYOND THE FRAME</h1>
-            <ContactSheetWordmark className="cs-wordmark" />
+            </a>
           </div>
+        </div>
 
-          <div className="cs-stage">
-            <div className="cs-frame-slot cs-slot-hero">
-              <div className="cs-frame-label">
-                <span>
-                  <span className="cs-frame-label-dot" aria-hidden="true" />
-                  {zh ? "01 / 精选作品集 REEL" : "01 / FEATURED REEL"}
-                </span>
-                <span>01:47</span>
-              </div>
-              <div className="cs-frame-box">
-                <div className="cs-frame-inner">
-                  <img
-                    className="cs-frame-still"
-                    src="/motion/assets/hero.webp"
-                    alt={zh ? "LIUKER 2026 作品集主角画面" : "LIUKER 2026 featured showreel frame"}
-                    width={1600}
-                    height={900}
-                    fetchPriority="high"
-                  />
-                  <a
-                    href={SHOWREEL_VIDEO_SRC}
-                    className="cs-play-trigger"
-                    aria-haspopup="dialog"
-                    aria-label={zh ? "播放 2026 Showreel 作品集" : "Play 2026 Showreel"}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      onOpenShowreel();
-                    }}
-                  >
-                    <span className="cs-play-ring">
-                      <span>{zh ? "播放作品集" : "PLAY REEL"}</span>
-                      <Play size={13} fill="currentColor" aria-hidden="true" />
-                    </span>
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {CONTACT_SHEET_SLOTS.map((slot) => {
-              const project = projects.find((item) => item.slug === slot.slug);
-              return (
-                <div key={slot.slug} className={`cs-frame-slot ${slot.slotClass}`}>
-                  <div className="cs-frame-label">
-                    <span>{slot.index} / {zh ? slot.labelZh : slot.labelEn}</span>
-                    <span>{project?.duration || ""}</span>
-                  </div>
-                  <Link
-                    href={`/work/${slot.slug}`}
-                    prefetch={false}
-                    className="cs-frame-box"
-                    aria-label={zh ? `查看作品：${slot.labelZh}` : `View project: ${slot.labelEn}`}
-                  >
-                    <img
-                      className="cs-frame-still"
-                      src={slot.poster}
-                      alt={zh ? slot.labelZh : slot.labelEn}
-                      width={960}
-                      height={540}
-                      decoding="async"
-                    />
-                  </Link>
-                </div>
-              );
-            })}
+        <div className="cs-static-screening-index">
+          <div className="cs-static-index-links">
+            {SCREENING_INDEX_ITEMS.map((item) => (
+              <Link key={item.slug} href={`/work/${item.slug}`} prefetch={false} className="cs-static-index-item">
+                <span>{item.index}</span>
+                <strong>{zh ? item.zh : item.en}</strong>
+              </Link>
+            ))}
           </div>
-        </section>
-      )}
+          <a href="#project-field" className="cs-static-scroll-link">
+            {zh ? "向下浏览 ↓" : "SCROLL ↓"}
+          </a>
+        </div>
+      </section>
 
       <section className="cs-section" id="project-field" aria-labelledby="selected-work-heading">
         <div className="cs-sec-head">

@@ -7,15 +7,7 @@ import "@fontsource/kanit/700.css";
 import { ArrowUpRight, Play } from "lucide-react";
 import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ContactSheetWordmark } from "./components/ContactSheetWordmark";
-import {
-  CONTACT_SHEET_SLOTS,
-  HomeStaticFallback,
-  HoverPreviewVideo,
-  SCREENING_INDEX_ITEMS,
-  type HeroStyle,
-} from "./components/HomeStaticFallback";
-import { projects } from "./content";
+import { HomeStaticFallback, SCREENING_INDEX_ITEMS } from "./components/HomeStaticFallback";
 import { MEDIA_PRIORITY, SHOWREEL_VIDEO_SRC, unlockMediaPriority } from "./hero-media";
 import { useLanguage } from "./language";
 import { mediaUrl } from "./media-delivery";
@@ -110,10 +102,8 @@ export function MotionHome() {
   const scene = useRef<MotionScene | null>(null);
   const timeRef = useRef(0);
   const languageRef = useRef(language);
-  const heroStyleRef = useRef<HeroStyle>("04");
   const pauseRef = useRef(false);
 
-  const [heroStyle, setHeroStyleState] = useState<HeroStyle>("04");
   const [eligible, setEligible] = useState(false);
   const [ready, setReady] = useState(false);
   const [staticView, setStaticView] = useState(false);
@@ -122,22 +112,10 @@ export function MotionHome() {
   const [showreel, setShowreel] = useState(false);
   const [notice, setNotice] = useState("");
   const [hoveredScreeningIndex, setHoveredScreeningIndex] = useState<string | null>(null);
-  const [hoveredContactSlot, setHoveredContactSlot] = useState<string | null>(null);
-  const [pipHovered, setPipHovered] = useState(false);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const enhanced = eligible && ready && !staticView;
   const closeReel = useCallback(() => setShowreel(false), []);
-
-  const selectHeroStyle = useCallback((nextStyle: HeroStyle) => {
-    heroStyleRef.current = nextStyle;
-    setHeroStyleState(nextStyle);
-    setHoveredScreeningIndex(null);
-    setHoveredContactSlot(null);
-    setPipHovered(false);
-    scene.current?.setPreviewAsset(null);
-    scene.current?.setHeroStyle(nextStyle);
-  }, []);
 
   useEffect(() => {
     const desktop = matchMedia("(min-width: 960px)");
@@ -183,12 +161,10 @@ export function MotionHome() {
           assetBase: "/motion/assets",
           heroVideoSrc: HERO_MOTION_SRC,
           language: languageRef.current,
-          heroStyle: heroStyleRef.current,
         });
         scene.current = instance;
         await instance.ready;
         if (cancelled) return;
-        instance.setHeroStyle(heroStyleRef.current);
         instance.setProgress(timeRef.current);
         instance.startLive();
         instance.setPaused(pauseRef.current);
@@ -258,21 +234,6 @@ export function MotionHome() {
 
     const restoreHash = () => {
       const hash = location.hash.slice(1);
-      if (hash === "concept-04") {
-        selectHeroStyle("04");
-        goTo(0);
-        return;
-      }
-      if (hash === "concept-03") {
-        selectHeroStyle("03");
-        goTo(0);
-        return;
-      }
-      if (hash === "concept-01") {
-        selectHeroStyle("01");
-        goTo(0);
-        return;
-      }
       const chapter = chapters.find((c) => c.hash === hash);
       if (chapter) goTo(chapter.time);
       else if (hash === "experience" || hash === "studio") goTo(30);
@@ -291,7 +252,7 @@ export function MotionHome() {
       removeEventListener("resize", schedule);
       removeEventListener("hashchange", restoreHash);
     };
-  }, [enhanced, goTo, selectHeroStyle]);
+  }, [enhanced, goTo]);
 
   useEffect(() => {
     if (!showreel) return;
@@ -314,7 +275,7 @@ export function MotionHome() {
     addEventListener("keydown", trap);
     return () => {
       removeEventListener("keydown", trap);
-      previous?.focus();
+      previous?.focus({ preventScroll: true });
     };
   }, [showreel]);
 
@@ -328,9 +289,6 @@ export function MotionHome() {
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => setNotice(""), 3500);
   }, [english]);
-
-  const pipProject = projects.find((item) => item.slug === "ancient-time-travel-ghost-stories");
-  const nextHeroStyle: HeroStyle = heroStyle === "01" ? "03" : heroStyle === "03" ? "04" : "01";
 
   const activeScreeningItem = hoveredScreeningIndex
     ? SCREENING_INDEX_ITEMS.find((item) => item.slug === hoveredScreeningIndex) ?? null
@@ -352,8 +310,7 @@ export function MotionHome() {
       className="motion-home"
       id="home"
       data-dark={dark ? "true" : "false"}
-      data-hero-style={heroStyle}
-      data-release="cinema-motion-20261211"
+      data-release="screening-room-20261211"
     >
       <a className="motion-skip" href={enhanced ? "#project-field" : "#motion-static-top"}>
         {english ? "Skip to work" : "跳转至作品"}
@@ -361,8 +318,6 @@ export function MotionHome() {
 
       <div hidden={enhanced} aria-hidden={enhanced || undefined}>
         <HomeStaticFallback
-          heroStyle={heroStyle}
-          onSelectHeroStyle={selectHeroStyle}
           onOpenShowreel={() => setShowreel(true)}
           onCopyWechat={copyWechat}
           canEnableMotion={eligible && staticView}
@@ -384,472 +339,185 @@ export function MotionHome() {
               aria-label={english ? "LIUKER interactive cinema portfolio timeline" : "LIUKER 交互式电影分镜作品集"}
             />
 
-            {/* FIRST-FOLD HIGH-CRAFT HERO OVERLAY (Fades cleanly into the 38s Canvas motion timeline) */}
+            {/* CONCEPT 01: SWISS DIGITAL SCREENING ROOM HERO OVERLAY */}
             <div
               ref={heroOverlayRef}
-              className={`hero-stage-overlay hero-stage-${heroStyle}`}
+              className="hero-stage-overlay"
               aria-hidden={!heroVisible || undefined}
             >
-              {heroStyle === "01" ? (
-                <>
-                  {/* 1px Swiss architectural darkroom grid aligned pixel-exact to the 1600x900 canvas */}
-                  <div className="sr-grid-lines" aria-hidden="true">
-                    <span className="sr-hline sr-hline-top" />
-                    <span className="sr-hline sr-hline-frame-top" />
-                    <span className="sr-hline sr-hline-frame-bottom" />
-                    <span className="sr-hline sr-hline-bottom" />
-                    <span className="sr-vline sr-vline-left" />
-                    <span className="sr-vline sr-vline-mid" />
-                    <span className="sr-vline sr-vline-right" />
-                  </div>
+              {/* 1px Swiss architectural darkroom grid aligned pixel-exact to the 1600x900 canvas */}
+              <div className="sr-grid-lines" aria-hidden="true">
+                <span className="sr-hline sr-hline-top" />
+                <span className="sr-hline sr-hline-frame-top" />
+                <span className="sr-hline sr-hline-frame-bottom" />
+                <span className="sr-hline sr-hline-bottom" />
+                <span className="sr-vline sr-vline-left" />
+                <span className="sr-vline sr-vline-mid" />
+                <span className="sr-vline sr-vline-right" />
+              </div>
 
-                  {/* Top Screening Room Bar */}
-                  <header className="sr-topbar">
-                    <button
-                      type="button"
-                      className="sr-brand"
-                      onClick={() => goTo(0, "home")}
-                      aria-label={zh ? "回到首页顶部" : "Back to top"}
-                    >
-                      LIUKER<span className="sr-dot" aria-hidden="true">.</span>
-                    </button>
+              {/* Top Screening Room Bar */}
+              <header className="sr-topbar">
+                <button
+                  type="button"
+                  className="sr-brand"
+                  onClick={() => goTo(0, "home")}
+                  aria-label={zh ? "回到首页顶部" : "Back to top"}
+                >
+                  LIUKER<span className="sr-dot" aria-hidden="true">.</span>
+                </button>
 
-                    <nav className="sr-nav" aria-label={zh ? "主导航" : "Main navigation"}>
-                      <Link href="/work">{zh ? "作品" : "WORK"}</Link>
-                      <a
-                        href="#about"
-                        onClick={(event) => {
-                          event.preventDefault();
-                          goTo(30, "about");
-                        }}
-                      >
-                        {zh ? "关于" : "STUDIO"}
-                      </a>
-                      <button type="button" onClick={() => setShowreel(true)} aria-haspopup="dialog">
-                        {zh ? "作品集" : "REEL"}
-                      </button>
-                    </nav>
-
-                    <div className="sr-topbar-right">
-                      <div className="sr-mode-switch" role="group" aria-label={zh ? "切换首屏方案" : "Switch hero layout"}>
-                        {(["01", "03", "04"] as const).map((mode) => (
-                          <button
-                            key={mode}
-                            type="button"
-                            className={heroStyle === mode ? "is-active" : undefined}
-                            onClick={() => selectHeroStyle(mode)}
-                            aria-pressed={heroStyle === mode}
-                          >
-                            {mode}
-                          </button>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        className="sr-lang-btn"
-                        onClick={() => {
-                          setLanguage(zh ? "en" : "zh");
-                          setNotice("");
-                        }}
-                        aria-label={zh ? "Switch to English" : "切换中文"}
-                      >
-                        {zh ? "EN" : "中文"}
-                      </button>
-                      <Link href="/contact" className="sr-talk-pill">
-                        {zh ? "联系合作" : "LET’S TALK"}
-                        <ArrowUpRight size={13} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </header>
-
-                  {/* Left Architectural Manifesto Cell */}
-                  <div className="sr-copy-cell">
-                    <p className="sr-eyebrow">
-                      {zh ? "独立视觉创作者" : "INDEPENDENT VISUAL CREATOR"}
-                    </p>
-                    <h1 className="sr-headline">
-                      <span>BEYOND</span>
-                      <span>THE FRAME</span>
-                    </h1>
-                    <p className="sr-subline">
-                      {zh ? "影像 · AI / CGI · 动态导演" : "Film · AI / CGI · Motion Direction"}
-                    </p>
-                  </div>
-
-                  {/* Right Screening Window Overlay (Canvas renders live 16:9 video directly beneath) */}
-                  <div className="sr-screen-cell">
-                    <div className="sr-rec-meta" aria-live="polite">
-                      <span className="sr-rec-dot" aria-hidden="true" />
-                      {activeScreeningItem ? (
-                        <>
-                          <span>
-                            {zh ? "预览" : "PREVIEW"} {activeScreeningItem.index} /{" "}
-                            {zh ? activeScreeningItem.zh : activeScreeningItem.en}
-                          </span>
-                          <span>{activeScreeningItem.duration}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>REC 24FPS</span>
-                          <span>00:01:47</span>
-                        </>
-                      )}
-                    </div>
-
-                    <a
-                      href={SHOWREEL_VIDEO_SRC}
-                      className="sr-play-trigger"
-                      aria-haspopup="dialog"
-                      aria-label={zh ? "播放 2026 Showreel 作品集" : "Play 2026 Showreel"}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        setShowreel(true);
-                      }}
-                    >
-                      <span className="sr-play-ring">
-                        <span>{zh ? "播放作品集" : "PLAY REEL"}</span>
-                        <Play size={14} fill="currentColor" aria-hidden="true" />
-                      </span>
-                    </a>
-                  </div>
-
-                  {/* Bottom Interactive Project Index Strip */}
-                  <div className="sr-bottom-strip">
-                    <nav className="sr-index-nav" aria-label={zh ? "精选代表作快速预览" : "Featured project switcher"}>
-                      {SCREENING_INDEX_ITEMS.map((item) => {
-                        const active = hoveredScreeningIndex === item.slug;
-                        return (
-                          <Link
-                            key={item.slug}
-                            href={`/work/${item.slug}`}
-                            prefetch={false}
-                            className={`sr-index-item${active ? " is-active" : ""}`}
-                            onMouseEnter={() => {
-                              setHoveredScreeningIndex(item.slug);
-                              scene.current?.setPreviewAsset(item.asset);
-                            }}
-                            onMouseLeave={() => {
-                              setHoveredScreeningIndex(null);
-                              scene.current?.setPreviewAsset(null);
-                            }}
-                            onFocus={() => {
-                              setHoveredScreeningIndex(item.slug);
-                              scene.current?.setPreviewAsset(item.asset);
-                            }}
-                            onBlur={() => {
-                              setHoveredScreeningIndex(null);
-                              scene.current?.setPreviewAsset(null);
-                            }}
-                          >
-                            <span className="sr-index-num">{item.index}</span>
-                            <span className="sr-index-name">{zh ? item.zh : item.en}</span>
-                          </Link>
-                        );
-                      })}
-                    </nav>
-
-                    <button
-                      type="button"
-                      className="sr-scroll-cue"
-                      onClick={() => goTo(9.8, "the-frame")}
-                    >
-                      <span>{zh ? "向下滚动" : "SCROLL"}</span>
-                      <span aria-hidden="true">↓</span>
-                    </button>
-                  </div>
-                </>
-              ) : heroStyle === "03" ? (
-                <>
-                  {/* CONCEPT 03 OVERLAY ALIGNED TO THE SAME 38s CANVAS ENGINE */}
-                  <header className="sr-topbar sr-topbar-cs">
-                    <button
-                      type="button"
-                      className="sr-brand"
-                      onClick={() => goTo(0, "home")}
-                      aria-label={zh ? "回到首页顶部" : "Back to top"}
-                    >
-                      LIUKER<span className="sr-dot" aria-hidden="true">.</span>
-                    </button>
-
-                    <nav className="sr-nav" aria-label={zh ? "主导航" : "Main navigation"}>
-                      <Link href="/work">{zh ? "作品索引" : "INDEX"}</Link>
-                      <button type="button" onClick={() => setShowreel(true)} aria-haspopup="dialog">
-                        {zh ? "作品集 REEL" : "SHOWREEL"}
-                      </button>
-                      <a
-                        href="#services"
-                        onClick={(event) => {
-                          event.preventDefault();
-                          goTo(16.8, "services");
-                        }}
-                      >
-                        {zh ? "方向" : "SERVICES"}
-                      </a>
-                      <a
-                        href="#about"
-                        onClick={(event) => {
-                          event.preventDefault();
-                          goTo(30, "about");
-                        }}
-                      >
-                        {zh ? "关于" : "STUDIO"}
-                      </a>
-                    </nav>
-
-                    <div className="sr-topbar-right">
-                      <div className="sr-mode-switch" role="group" aria-label={zh ? "切换首屏方案" : "Switch hero layout"}>
-                        {(["01", "03", "04"] as const).map((mode) => (
-                          <button
-                            key={mode}
-                            type="button"
-                            className={heroStyle === mode ? "is-active" : undefined}
-                            onClick={() => selectHeroStyle(mode)}
-                            aria-pressed={heroStyle === mode}
-                          >
-                            {mode}
-                          </button>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        className="sr-lang-btn"
-                        onClick={() => {
-                          setLanguage(zh ? "en" : "zh");
-                          setNotice("");
-                        }}
-                        aria-label={zh ? "Switch to English" : "切换中文"}
-                      >
-                        {zh ? "EN" : "中文"}
-                      </button>
-                      <Link href="/contact" className="sr-talk-plain">
-                        {zh ? "联系合作" : "CONTACT"}
-                        <ArrowUpRight size={13} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </header>
-
-                  <div className="cs-overlay-stage" data-hovering={hoveredContactSlot !== null}>
-                    {/* 01 / FEATURED REEL label & play ring aligned directly over Canvas centerpiece (468,178,576,324) */}
-                    <div
-                      className={`cs-ov-hero-head${hoveredContactSlot === "hero" ? " is-hovered" : ""}`}
-                    >
-                      <span>
-                        <span className="cs-frame-label-dot" aria-hidden="true" />
-                        {zh ? "01 / 精选作品集 REEL" : "01 / FEATURED REEL"}
-                      </span>
-                      <span>01:47</span>
-                    </div>
-
-                    <div
-                      className={`cs-ov-hero-hit${hoveredContactSlot === "hero" ? " is-hovered" : ""}`}
-                      onMouseEnter={() => setHoveredContactSlot("hero")}
-                      onMouseLeave={() => setHoveredContactSlot(null)}
-                    >
-                      <a
-                        href={SHOWREEL_VIDEO_SRC}
-                        className="sr-play-trigger"
-                        aria-haspopup="dialog"
-                        aria-label={zh ? "播放 2026 Showreel 作品集" : "Play 2026 Showreel"}
-                        onClick={(event) => {
-                          event.preventDefault();
-                          setShowreel(true);
-                        }}
-                      >
-                        <span className="sr-play-ring">
-                          <span>{zh ? "播放作品集" : "PLAY REEL"}</span>
-                          <Play size={14} fill="currentColor" aria-hidden="true" />
-                        </span>
-                      </a>
-                    </div>
-
-                    {/* 02, 03, 04 Contact Sheet Peripheral Slots */}
-                    {CONTACT_SHEET_SLOTS.map((slot) => {
-                      const project = projects.find((item) => item.slug === slot.slug);
-                      const isHovered = hoveredContactSlot === slot.slug;
-                      return (
-                        <div
-                          key={slot.slug}
-                          className={`cs-ov-slot cs-ov-${slot.slotClass}${isHovered ? " is-hovered" : ""}`}
-                          onMouseEnter={() => setHoveredContactSlot(slot.slug)}
-                          onMouseLeave={() => setHoveredContactSlot(null)}
-                        >
-                          <div className="cs-frame-label">
-                            <span>{slot.index} / {zh ? slot.labelZh : slot.labelEn}</span>
-                            <span>{project?.duration || ""}</span>
-                          </div>
-                          <Link
-                            href={`/work/${slot.slug}`}
-                            prefetch={false}
-                            className="cs-frame-box"
-                            aria-label={zh ? `查看作品：${slot.labelZh}` : `View project: ${slot.labelEn}`}
-                            onFocus={() => setHoveredContactSlot(slot.slug)}
-                            onBlur={() => setHoveredContactSlot(null)}
-                          >
-                            <img
-                              className="cs-frame-still"
-                              src={slot.poster}
-                              alt={zh ? slot.labelZh : slot.labelEn}
-                              width={960}
-                              height={540}
-                              decoding="async"
-                            />
-                            {project?.previewVideo ? (
-                              <HoverPreviewVideo src={project.previewVideo} active={isHovered} />
-                            ) : null}
-                            <span className="cs-frame-tag">{zh ? "查看案例 ↗" : "OPEN CASE ↗"}</span>
-                          </Link>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Bottom Monumental LIUKER Wordmark */}
-                  <div className="cs-ov-foot">
-                    <div className="cs-ov-meta">
-                      <span>
-                        {zh
-                          ? "独立视觉创作者 · 品牌影片 / AI·CGI / 动态设计"
-                          : "DIRECTOR · AI / CGI · MOTION DESIGN — SHANGHAI"}
-                      </span>
-                      <div className="cs-ov-meta-actions">
-                        <Link href="/work">{zh ? `全部 ${projects.length} 件归档 ↗` : `ARCHIVE (${projects.length}) ↗`}</Link>
-                        <button type="button" onClick={() => goTo(9.8, "the-frame")}>
-                          {zh ? "向下滚动 ↓" : "SCROLL ↓"}
-                        </button>
-                      </div>
-                    </div>
-                    <h1 className="sr-only">LIUKER — BEYOND THE FRAME</h1>
-                    <ContactSheetWordmark className="cs-wordmark" />
-                  </div>
-                </>
-              ) : (
-                <>
-                  {/* CONCEPT 04: FULL-BLEED CINEMA MANIFESTO OVERLAY */}
-                  <header className="sr-topbar sr-topbar-fb">
-                    <button
-                      type="button"
-                      className="sr-brand"
-                      onClick={() => goTo(0, "home")}
-                      aria-label={zh ? "回到首页顶部" : "Back to top"}
-                    >
-                      LIUKER
-                    </button>
-
-                    <nav className="sr-nav sr-nav-fb" aria-label={zh ? "主导航" : "Main navigation"}>
-                      <Link href="/work">{zh ? "作品" : "WORK"}</Link>
-                      <a
-                        href="#services"
-                        onClick={(event) => {
-                          event.preventDefault();
-                          goTo(16.8, "services");
-                        }}
-                      >
-                        {zh ? "方向" : "SERVICES"}
-                      </a>
-                      <a
-                        href="#about"
-                        onClick={(event) => {
-                          event.preventDefault();
-                          goTo(30, "about");
-                        }}
-                      >
-                        {zh ? "关于" : "ABOUT"}
-                      </a>
-                    </nav>
-
-                    <div className="sr-topbar-right">
-                      <div className="sr-mode-switch sr-mode-switch-fb" role="group" aria-label={zh ? "切换首屏方案" : "Switch hero layout"}>
-                        {(["01", "03", "04"] as const).map((mode) => (
-                          <button
-                            key={mode}
-                            type="button"
-                            className={heroStyle === mode ? "is-active" : undefined}
-                            onClick={() => selectHeroStyle(mode)}
-                            aria-pressed={heroStyle === mode}
-                          >
-                            {mode}
-                          </button>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        className="sr-lang-btn sr-lang-btn-fb"
-                        onClick={() => {
-                          setLanguage(zh ? "en" : "zh");
-                          setNotice("");
-                        }}
-                        aria-label={zh ? "Switch to English" : "切换中文"}
-                      >
-                        {zh ? "EN" : "中文"}
-                      </button>
-                      <Link href="/contact" className="sr-talk-plain sr-talk-fb">
-                        {zh ? "联系合作" : "LET’S TALK"}
-                        <ArrowUpRight size={14} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </header>
-
-                  <div className="fb-manifesto-copy">
-                    <h1 className="fb-headline">
-                      <span>BEYOND</span>
-                      <span>THE FRAME</span>
-                    </h1>
-                    <p className="fb-subline">
-                      {zh
-                        ? "独立视觉创作者 — 影像 · AI / CGI · 动态设计"
-                        : "INDEPENDENT VISUAL CREATOR — FILM · AI / CGI · MOTION"}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="fb-scroll-cue"
-                    onClick={() => goTo(9.8, "the-frame")}
-                  >
-                    <span>{zh ? "向下滚动" : "SCROLL"}</span>
-                    <span aria-hidden="true">↓</span>
-                  </button>
-
+                <nav className="sr-nav" aria-label={zh ? "主导航" : "Main navigation"}>
+                  <Link href="/work">{zh ? "作品" : "WORK"}</Link>
                   <a
-                    href={SHOWREEL_VIDEO_SRC}
-                    className="fb-pip-card fb-pip-desktop"
-                    aria-haspopup="dialog"
-                    aria-label={zh ? "播放 2026 Showreel 作品集" : "Play 2026 Showreel"}
-                    onMouseEnter={() => setPipHovered(true)}
-                    onMouseLeave={() => setPipHovered(false)}
-                    onFocus={() => setPipHovered(true)}
-                    onBlur={() => setPipHovered(false)}
+                    href="#about"
                     onClick={(event) => {
                       event.preventDefault();
-                      setShowreel(true);
+                      goTo(30, "about");
                     }}
                   >
-                    <div className="fb-pip-media">
-                      <img
-                        src="/motion/assets/ghost-stories.webp"
-                        alt=""
-                        width={640}
-                        height={360}
-                        decoding="async"
-                      />
-                      {pipProject?.previewVideo ? (
-                        <HoverPreviewVideo src={pipProject.previewVideo} active={pipHovered} />
-                      ) : null}
-                      <span className="fb-pip-play" aria-hidden="true">
-                        <Play size={17} fill="currentColor" />
-                      </span>
-                      <span className="fb-pip-track" aria-hidden="true">
-                        <span className="fb-pip-played" />
-                        <span className="fb-pip-buffered" />
-                      </span>
-                    </div>
-                    <div className="fb-pip-meta">
-                      <span>{zh ? "观看作品集" : "WATCH SHOWREEL"}</span>
-                      <span>01:47</span>
-                    </div>
+                    {zh ? "关于" : "STUDIO"}
                   </a>
-                </>
-              )}
+                  <button type="button" onClick={() => setShowreel(true)} aria-haspopup="dialog">
+                    {zh ? "作品集" : "REEL"}
+                  </button>
+                </nav>
+
+                <div className="sr-topbar-right">
+                  <button
+                    type="button"
+                    className="sr-lang-btn"
+                    onClick={() => {
+                      setLanguage(zh ? "en" : "zh");
+                      setNotice("");
+                    }}
+                    aria-label={zh ? "Switch to English" : "切换中文"}
+                  >
+                    {zh ? "EN" : "中文"}
+                  </button>
+                  <Link href="/contact" className="sr-talk-pill">
+                    {zh ? "联系合作" : "LET’S TALK"}
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </Link>
+                </div>
+              </header>
+
+              {/* Left Architectural Manifesto Cell */}
+              <div className="sr-copy-cell">
+                <p className="sr-eyebrow">
+                  {zh ? "独立视觉创作者" : "INDEPENDENT VISUAL CREATOR"}
+                </p>
+                <h1 className="sr-headline">
+                  <span>BEYOND</span>
+                  <span>THE FRAME</span>
+                </h1>
+                <p className="sr-subline">
+                  {zh ? "影像 · AI / CGI · 动态导演" : "Film · AI / CGI · Motion Direction"}
+                </p>
+              </div>
+
+              {/* Right Screening Window Overlay (Canvas renders live 16:9 video cleanly unobstructed beneath) */}
+              <div className="sr-screen-cell">
+                <div className="sr-rec-meta" aria-live="polite">
+                  <span className="sr-rec-dot" aria-hidden="true" />
+                  {activeScreeningItem ? (
+                    <>
+                      <span>
+                        {zh ? "预览" : "PREVIEW"} {activeScreeningItem.index} /{" "}
+                        {zh ? activeScreeningItem.zh : activeScreeningItem.en}
+                      </span>
+                      <span>{activeScreeningItem.duration}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>REC 24FPS</span>
+                      <span>00:01:47</span>
+                    </>
+                  )}
+                </div>
+
+                <a
+                  href={SHOWREEL_VIDEO_SRC}
+                  className="sr-play-trigger"
+                  aria-haspopup="dialog"
+                  aria-label={zh ? "播放 2026 Showreel 作品集" : "Play 2026 Showreel"}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setShowreel(true);
+                  }}
+                >
+                  <span className="sr-play-dock">
+                    <span className="sr-play-disc" aria-hidden="true">
+                      <Play size={14} fill="currentColor" strokeWidth={0} />
+                    </span>
+                    <span className="sr-play-copy">
+                      <strong>{zh ? "播放作品集" : "PLAY SHOWREEL"}</strong>
+                      <small>2026 REEL · 01:47</small>
+                    </span>
+                    <ArrowUpRight className="sr-play-arrow" size={14} aria-hidden="true" />
+                  </span>
+                </a>
+
+                <span className="sr-screen-spec" aria-hidden="true">
+                  4K · 24FPS · STEREO
+                </span>
+              </div>
+
+              {/* Bottom Interactive Project Index Strip */}
+              <div className="sr-bottom-strip">
+                <nav className="sr-index-nav" aria-label={zh ? "精选代表作快速预览" : "Featured project switcher"}>
+                  {SCREENING_INDEX_ITEMS.map((item) => {
+                    const active = hoveredScreeningIndex === item.slug;
+                    return (
+                      <Link
+                        key={item.slug}
+                        href={`/work/${item.slug}`}
+                        prefetch={false}
+                        className={`sr-index-item${active ? " is-active" : ""}`}
+                        onPointerEnter={(event) => {
+                          if (event.pointerType === "touch") return;
+                          setHoveredScreeningIndex(item.slug);
+                          scene.current?.setPreviewAsset(item.asset);
+                        }}
+                        onMouseMove={() => {
+                          if (hoveredScreeningIndex !== item.slug) {
+                            setHoveredScreeningIndex(item.slug);
+                            scene.current?.setPreviewAsset(item.asset);
+                          }
+                        }}
+                        onPointerLeave={() => {
+                          setHoveredScreeningIndex(null);
+                          scene.current?.setPreviewAsset(null);
+                        }}
+                        onMouseLeave={() => {
+                          setHoveredScreeningIndex(null);
+                          scene.current?.setPreviewAsset(null);
+                        }}
+                        onFocus={() => {
+                          setHoveredScreeningIndex(item.slug);
+                          scene.current?.setPreviewAsset(item.asset);
+                        }}
+                        onBlur={() => {
+                          setHoveredScreeningIndex(null);
+                          scene.current?.setPreviewAsset(null);
+                        }}
+                      >
+                        <span className="sr-index-num">{item.index}</span>
+                        <span className="sr-index-name">{zh ? item.zh : item.en}</span>
+                      </Link>
+                    );
+                  })}
+                </nav>
+
+                <button
+                  type="button"
+                  className="sr-scroll-cue"
+                  onClick={() => goTo(9.8, "the-frame")}
+                >
+                  <span>{zh ? "向下滚动" : "SCROLL"}</span>
+                  <span aria-hidden="true">↓</span>
+                </button>
+              </div>
             </div>
 
             {/* ORIGINAL 38s TIMELINE INTERACTIVE HOTSPOTS (Chapters 03–06) */}
@@ -909,9 +577,6 @@ export function MotionHome() {
             {utilitiesVisible && (
               <div className="motion-utilities">
                 <button type="button" onClick={() => setShowreel(true)}>{english ? "Play showreel ↗" : "播放作品集 ↗"}</button>
-                <button type="button" onClick={() => selectHeroStyle(nextHeroStyle)}>
-                  {english ? `Hero ${nextHeroStyle}` : `方案 ${nextHeroStyle}`}
-                </button>
                 <button type="button" onClick={() => { setLanguage(english ? "zh" : "en"); setNotice(""); }} aria-label={english ? "切换中文" : "Switch to English"}>{english ? "中文" : "EN"}</button>
                 <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused}>{paused ? (english ? "Play motion" : "播放动态") : (english ? "Pause motion" : "暂停动态")}</button>
                 <button type="button" onClick={() => { setStaticView(true); scrollTo(0, 0); }}>{english ? "Simple view" : "简洁浏览"}</button>
