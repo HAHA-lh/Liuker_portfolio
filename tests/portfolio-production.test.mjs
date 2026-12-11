@@ -39,9 +39,11 @@ test("homepage preserves 38s motion timeline with Concept 01 screening room hero
   const scene = read("app/components/motion/scene.mjs");
 
   assert.match(motionHome, /createMotionScene/);
+  assert.match(motionHome, /previewVideoSrcs:\s*PREVIEW_VIDEO_SRCS/);
   assert.match(motionHome, /sr-play-dock/);
   assert.match(motionHome, /ShowreelDialog/);
   assert.match(scene, /setPreviewAsset/);
+  assert.match(scene, /previewVideos/);
   assert.match(scene, /filmstrip\(t\)/);
   assert.match(scene, /stylusWipe\(t\)/);
 

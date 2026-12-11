@@ -5,6 +5,7 @@ import { createFilmMaterial } from "./film-material.mjs";
  * @typedef {Object} MotionSceneOptions
  * @property {string} [assetBase] Base URL for the scene's image assets.
  * @property {string} [heroVideoSrc] Reuse the site's existing hero video URL.
+ * @property {Record<string, string>} [previewVideoSrcs] Lazy-loaded looping preview videos for filmstrip & 9-grid works.
  * @property {MotionLanguage} [language]
  * @property {boolean} [reducedMotion] Keep the hero on its poster when true.
  */
@@ -31,6 +32,7 @@ export function createMotionScene(canvas, options = {}) {
   const doc = canvas.ownerDocument;
   const view = doc.defaultView;
   const assetBase = (options.assetBase || "/motion/assets").replace(/\/$/, "");
+  const previewVideoSrcs = options.previewVideoSrcs || {};
   let language = options.language === "en" ? "en" : "zh";
   let previewAsset = null;
   const reducedMotion = Boolean(options.reducedMotion);
@@ -268,13 +270,70 @@ export function createMotionScene(canvas, options = {}) {
     g.stroke();
   }
 
+  const FILMSTRIP_PREVIEW_NAMES = ["broadcast", "character", "honor", "how"];
+  const GALLERY_PREVIEW_NAMES = [
+    "broadcast",
+    "ballantines",
+    "character",
+    "shanhaijing",
+    "honor",
+    "how",
+    "vw-cc",
+    "ghost-stories",
+  ];
+  const previewVideos = new Map();
+
+  function ensurePreviewVideo(name) {
+    const src = previewVideoSrcs[name];
+    if (!src || disposed) return null;
+    let entry = previewVideos.get(name);
+    if (entry) return entry;
+    const el = doc.createElement("video");
+    el.muted = true;
+    el.loop = true;
+    el.playsInline = true;
+    el.preload = "auto";
+    el.setAttribute("playsinline", "");
+    el.setAttribute("muted", "");
+    const onLoaded = () => {
+      if (disposed) return;
+      render(sceneTime);
+      scheduleTick();
+    };
+    const onError = () => {
+      if (disposed) return;
+      el.pause();
+    };
+    el.addEventListener("loadeddata", onLoaded);
+    el.addEventListener("error", onError);
+    el.src = src;
+    el.load();
+    entry = { el, pending: false, onLoaded, onError };
+    previewVideos.set(name, entry);
+    return entry;
+  }
+
+  function resolveMediaSource(n) {
+    if (n === "heroMotion") {
+      return !video.error && video.readyState >= 2 ? video : imgs.hero;
+    }
+    const pv = previewVideos.get(n);
+    if (pv && !pv.el.error && pv.el.readyState >= 2) {
+      return pv.el;
+    }
+    return imgs[n];
+  }
+
   function img(n, x, y, w, h) {
-    const im = n === "heroMotion" ? (video.readyState >= 2 ? video : imgs.hero) : imgs[n];
+    const im = resolveMediaSource(n);
     if (!im) return;
     const iw = im.videoWidth || im.width;
     const ih = im.videoHeight || im.height;
     if (!iw || !ih) return;
-    const r = n === "ballantines" && ih >= 900 ? { x: 0, y: 182, w: iw, h: 716 } : { x: 0, y: 0, w: iw, h: ih };
+    const r =
+      n === "ballantines" && ih >= 480
+        ? { x: 0, y: Math.round(ih * (182 / 1080)), w: iw, h: Math.round(ih * (716 / 1080)) }
+        : { x: 0, y: 0, w: iw, h: ih };
     const a = Math.max(w / r.w, h / r.h);
     const sw = w / a;
     const sh = h / a;
@@ -414,13 +473,18 @@ export function createMotionScene(canvas, options = {}) {
       entry = { canvas: c, time: -1 };
       filmTextures.set(n, entry);
     }
-    const moving = n === "heroMotion";
-    const stamp = moving ? video.currentTime : 0;
+    const im = resolveMediaSource(n);
+    const isVideo = im && "videoWidth" in im;
+    const stamp = isVideo ? im.currentTime : 0;
     if (entry.time !== stamp) {
-      const im = moving ? (video.readyState >= 2 ? video : imgs.hero) : imgs[n];
+      if (!im) return entry.canvas;
       const iw = im.videoWidth || im.width;
       const ih = im.videoHeight || im.height;
-      const source = n === "ballantines" && ih >= 900 ? { x: 0, y: 182, w: iw, h: 716 } : { x: 0, y: 0, w: iw, h: ih };
+      if (!iw || !ih) return entry.canvas;
+      const source =
+        n === "ballantines" && ih >= 480
+          ? { x: 0, y: Math.round(ih * (182 / 1080)), w: iw, h: Math.round(ih * (716 / 1080)) }
+          : { x: 0, y: 0, w: iw, h: ih };
       const scale = Math.max(610 / source.w, 344 / source.h);
       const sw = 610 / scale;
       const sh = 344 / scale;
@@ -794,8 +858,64 @@ export function createMotionScene(canvas, options = {}) {
     else contact(t);
   }
 
+  function canAnimate() {
+    return !disposed && live && !paused && !reducedMotion && visible && !doc.hidden && sceneTime < 29;
+  }
+
   function shouldPlay() {
-    return !disposed && live && !paused && !reducedMotion && visible && !doc.hidden && !video.error && sceneTime < 29;
+    return canAnimate() && !video.error;
+  }
+
+  function desiredPreviewNames() {
+    const active = new Set();
+    if (!canAnimate()) return active;
+    if (sceneTime < 4.0 && previewAsset && previewVideoSrcs[previewAsset]) {
+      active.add(previewAsset);
+    } else if (sceneTime >= 14.5 && sceneTime < 29) {
+      for (const name of GALLERY_PREVIEW_NAMES) {
+        if (previewVideoSrcs[name]) active.add(name);
+      }
+    } else if (sceneTime >= 5.5 && sceneTime < 14.5) {
+      for (const name of FILMSTRIP_PREVIEW_NAMES) {
+        if (previewVideoSrcs[name]) active.add(name);
+      }
+    }
+    return active;
+  }
+
+  function hasActivePreviewVideo() {
+    for (const entry of previewVideos.values()) {
+      if (!entry.el.paused && !entry.el.error) return true;
+    }
+    return false;
+  }
+
+  function syncPreviewVideos() {
+    const wanted = desiredPreviewNames();
+    for (const name of wanted) {
+      const entry = ensurePreviewVideo(name);
+      if (!entry || entry.el.error) continue;
+      if (entry.el.paused && !entry.pending) {
+        entry.pending = true;
+        entry.el
+          .play()
+          .then(
+            () => {
+              if (canAnimate() && desiredPreviewNames().has(name)) scheduleTick();
+              else entry.el.pause();
+            },
+            () => undefined,
+          )
+          .finally(() => {
+            entry.pending = false;
+          });
+      }
+    }
+    for (const [name, entry] of previewVideos.entries()) {
+      if (!wanted.has(name) && !entry.el.paused) {
+        entry.el.pause();
+      }
+    }
   }
 
   function stopTicks() {
@@ -811,11 +931,13 @@ export function createMotionScene(canvas, options = {}) {
 
   let lastRaf = 0;
   function scheduleTick() {
-    if (!shouldPlay() || video.paused || !sceneReady || videoFrameId !== null || rafId !== null) return;
-    if ("requestVideoFrameCallback" in video) {
+    const heroActive = shouldPlay() && !video.paused;
+    const previewsActive = canAnimate() && hasActivePreviewVideo();
+    if ((!heroActive && !previewsActive) || !sceneReady || videoFrameId !== null || rafId !== null) return;
+    if (heroActive && "requestVideoFrameCallback" in video) {
       videoFrameId = video.requestVideoFrameCallback(() => {
         videoFrameId = null;
-        if (shouldPlay() && !video.paused) {
+        if ((shouldPlay() && !video.paused) || (canAnimate() && hasActivePreviewVideo())) {
           render(sceneTime);
           scheduleTick();
         }
@@ -823,7 +945,7 @@ export function createMotionScene(canvas, options = {}) {
     } else {
       rafId = requestAnimationFrame((now) => {
         rafId = null;
-        if (shouldPlay() && !video.paused) {
+        if ((shouldPlay() && !video.paused) || (canAnimate() && hasActivePreviewVideo())) {
           if (now - lastRaf >= 32) {
             lastRaf = now;
             render(sceneTime);
@@ -835,9 +957,11 @@ export function createMotionScene(canvas, options = {}) {
   }
 
   function manageVideo() {
+    syncPreviewVideos();
     if (!shouldPlay()) {
       video.pause();
-      stopTicks();
+      if (!canAnimate() || !hasActivePreviewVideo()) stopTicks();
+      else scheduleTick();
       return;
     }
     if (video.paused && !playPending) {
@@ -849,10 +973,12 @@ export function createMotionScene(canvas, options = {}) {
             if (shouldPlay()) scheduleTick();
             else {
               video.pause();
-              stopTicks();
+              if (!hasActivePreviewVideo()) stopTicks();
             }
           },
-          () => stopTicks(),
+          () => {
+            if (!hasActivePreviewVideo()) stopTicks();
+          },
         )
         .finally(() => {
           playPending = false;
@@ -868,11 +994,11 @@ export function createMotionScene(canvas, options = {}) {
   function onVideoError() {
     if (disposed) return;
     video.pause();
-    stopTicks();
+    if (!hasActivePreviewVideo()) stopTicks();
     render(sceneTime);
   }
   function onVideoPause() {
-    stopTicks();
+    if (!hasActivePreviewVideo()) stopTicks();
   }
 
   video.addEventListener("loadeddata", onVideoReady);
@@ -918,6 +1044,7 @@ export function createMotionScene(canvas, options = {}) {
     setPreviewAsset(nextAsset) {
       if (disposed) return;
       previewAsset = nextAsset || null;
+      syncPreviewVideos();
       if (sceneTime < 7.1) render(sceneTime);
     },
     setPaused(nextPaused) {
@@ -944,6 +1071,14 @@ export function createMotionScene(canvas, options = {}) {
       video.removeAttribute("src");
       video.removeAttribute("poster");
       video.load();
+      for (const entry of previewVideos.values()) {
+        entry.el.removeEventListener("loadeddata", entry.onLoaded);
+        entry.el.removeEventListener("error", entry.onError);
+        entry.el.pause();
+        entry.el.removeAttribute("src");
+        entry.el.load();
+      }
+      previewVideos.clear();
       for (const cancel of [...pendingLoads]) cancel();
       pendingLoads.clear();
       for (const im of Object.values(imgs)) {

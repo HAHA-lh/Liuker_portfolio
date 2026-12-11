@@ -18,6 +18,16 @@ type MotionScene = ReturnType<typeof import("./components/motion/scene.mjs").cre
 
 const DURATION = 38;
 const HERO_MOTION_SRC = mediaUrl("/media/motion/hero-paper-20261114.mp4?v=paper01", "hero");
+const PREVIEW_VIDEO_SRCS: Record<string, string> = {
+  broadcast: mediaUrl("/media/projects/quiet-tides-preview.mp4", "preview"),
+  ballantines: mediaUrl("/media/projects/afterglow-preview.mp4", "preview"),
+  character: mediaUrl("/media/projects/silent-ad-preview.mp4", "preview"),
+  shanhaijing: mediaUrl("/media/projects/project-2026-08-31-02-preview.mp4", "preview"),
+  honor: mediaUrl("/media/projects/orbital-form-preview.mp4", "preview"),
+  how: mediaUrl("/media/projects/kinetic-type-preview.mp4", "preview"),
+  "vw-cc": mediaUrl("/media/projects/outline-of-wind-preview.mp4", "preview"),
+  "ghost-stories": mediaUrl("/media/projects/ancient-time-travel-ghost-stories-preview.mp4", "preview"),
+};
 
 const chapters = [
   { hash: "home", time: 0, zh: "首页", en: "Home" },
@@ -160,6 +170,7 @@ export function MotionHome() {
         instance = createMotionScene(element, {
           assetBase: "/motion/assets",
           heroVideoSrc: HERO_MOTION_SRC,
+          previewVideoSrcs: PREVIEW_VIDEO_SRCS,
           language: languageRef.current,
         });
         scene.current = instance;
