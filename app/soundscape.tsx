@@ -35,11 +35,9 @@ const SoundscapeContext = createContext<SoundscapeContextValue>({
   setMediaDuck: () => {},
 });
 
-class FilmProjectorSynth {
+class MechanicalDetentSynth {
   private ctx: AudioContext | null = null;
-  private noiseBuffer: AudioBuffer | null = null;
-  private whirGain: GainNode | null = null;
-  private whirTimer: number | null = null;
+  private impulseBuffer: AudioBuffer | null = null;
   private accumDistance = 0;
   private lastClickAt = 0;
 
@@ -56,20 +54,16 @@ class FilmProjectorSynth {
     if (this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => undefined);
     }
-    if (!this.noiseBuffer) {
-      const len = Math.floor(this.ctx.sampleRate * 0.6);
+    if (!this.impulseBuffer) {
+      // Crisp 12ms damped micro-impulse for stainless steel detent snap (zero continuous noise)
+      const len = Math.max(64, Math.floor(this.ctx.sampleRate * 0.012));
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const data = buf.getChannelData(0);
-      let b0 = 0;
-      let b1 = 0;
       for (let i = 0; i < len; i += 1) {
-        const white = Math.random() * 2 - 1;
-        // Softened pink-tinted noise avoids harsh digital hiss
-        b0 = 0.86 * b0 + white * 0.14;
-        b1 = 0.65 * b1 + white * 0.35;
-        data[i] = (b0 + b1) * 0.55;
+        const decay = Math.exp((-i / len) * 6.5);
+        data[i] = (Math.random() * 2 - 1) * decay;
       }
-      this.noiseBuffer = buf;
+      this.impulseBuffer = buf;
     }
     return this.ctx;
   }
@@ -79,86 +73,90 @@ class FilmProjectorSynth {
     this.ensureContext(true);
   }
 
-  private ensureWhirLoop(ctx: AudioContext) {
-    if (this.whirGain || !this.noiseBuffer) return;
-    const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
-    src.loop = true;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = 2400;
-    filter.Q.value = 1.6;
-
-    const gain = ctx.createGain();
-    gain.gain.value = 0.0001;
-
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    src.start();
-    this.whirGain = gain;
-  }
-
-  /** Subtle mechanical film-gate latch click when toggling sound on. */
+  /** Crisp precision mechanical switch click when toggling score on. */
   playLatch() {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    this.triggerSprocketClick(ctx, 0.72);
+    const ctx = this.ensureContext(true);
+    if (!ctx || ctx.state !== "running") return;
+    this.triggerMechanicalTick(ctx, 0.85, 1);
   }
 
-  /** Trigger a single 35mm Maltese-cross sprocket tick + warm gate thud. */
-  private triggerSprocketClick(ctx: AudioContext, intensity: number) {
+  /**
+   * Precision mechanical detent click (inspired by Leica aperture ring / Swiss watch crown):
+   * ultra-clean 8ms metallic snap + subtle dual harmonic body ping + damped mechanical weight.
+   */
+  private triggerMechanicalTick(ctx: AudioContext, intensity: number, direction: number) {
     const now = ctx.currentTime;
-    const clamped = Math.max(0.28, Math.min(1, intensity));
-    const jitter = 0.88 + Math.random() * 0.24;
+    const clamped = Math.max(0.32, Math.min(1, intensity));
+    // Downward scroll feels slightly weightier; upward scroll slightly crisper
+    const dirPitch = direction >= 0 ? 1.0 : 1.09;
+    const tolerance = 0.96 + Math.random() * 0.08;
+    const pitch = dirPitch * tolerance;
 
-    // Layer 1: Perforation sprocket transient (short filtered noise burst)
-    if (this.noiseBuffer) {
-      const noise = ctx.createBufferSource();
-      noise.buffer = this.noiseBuffer;
-      const offset = Math.random() * 0.35;
+    // Layer 1: Crisp metallic ball-bearing detent transient (4.5ms)
+    if (this.impulseBuffer) {
+      const snap = ctx.createBufferSource();
+      snap.buffer = this.impulseBuffer;
 
       const hp = ctx.createBiquadFilter();
-      hp.type = "bandpass";
-      hp.frequency.setValueAtTime(1750 * jitter, now);
-      hp.Q.setValueAtTime(3.6, now);
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(2400, now);
 
-      const nGain = ctx.createGain();
-      const peak = 0.068 * clamped;
-      nGain.gain.setValueAtTime(0.0001, now);
-      nGain.gain.linearRampToValueAtTime(peak, now + 0.0022);
-      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.017);
+      const res = ctx.createBiquadFilter();
+      res.type = "bandpass";
+      res.frequency.setValueAtTime(4150 * pitch, now);
+      res.Q.setValueAtTime(6.8, now);
 
-      noise.connect(hp);
-      hp.connect(nGain);
-      nGain.connect(ctx.destination);
-      noise.start(now, offset, 0.025);
+      const sGain = ctx.createGain();
+      sGain.gain.setValueAtTime(0.0001, now);
+      sGain.gain.linearRampToValueAtTime(0.11 * clamped, now + 0.0008);
+      sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.0055);
+
+      snap.connect(hp);
+      hp.connect(res);
+      res.connect(sGain);
+      sGain.connect(ctx.destination);
+      snap.start(now);
     }
 
-    // Layer 2: Warm projector body mechanical thud (low damped pitch drop)
-    const osc = ctx.createOscillator();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(195 * jitter, now);
-    osc.frequency.exponentialRampToValueAtTime(76 * jitter, now + 0.022);
+    // Layer 2: Precision machined metal housing overtone (8ms ultra-clean ping)
+    const ping = ctx.createOscillator();
+    ping.type = "sine";
+    ping.frequency.setValueAtTime(1680 * pitch, now);
+    ping.frequency.exponentialRampToValueAtTime(1240 * pitch, now + 0.008);
+
+    const pGain = ctx.createGain();
+    pGain.gain.setValueAtTime(0.0001, now);
+    pGain.gain.linearRampToValueAtTime(0.036 * clamped, now + 0.0009);
+    pGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.009);
+
+    ping.connect(pGain);
+    pGain.connect(ctx.destination);
+    ping.start(now);
+    ping.stop(now + 0.011);
+
+    // Layer 3: Compact solid mechanical body weight (10ms damped thock)
+    const body = ctx.createOscillator();
+    body.type = "triangle";
+    body.frequency.setValueAtTime(340 * pitch, now);
+    body.frequency.exponentialRampToValueAtTime(112 * pitch, now + 0.009);
 
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.setValueAtTime(420, now);
+    lp.frequency.setValueAtTime(620, now);
 
-    const oGain = ctx.createGain();
-    oGain.gain.setValueAtTime(0.0001, now);
-    oGain.gain.linearRampToValueAtTime(0.048 * clamped, now + 0.002);
-    oGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+    const bGain = ctx.createGain();
+    bGain.gain.setValueAtTime(0.0001, now);
+    bGain.gain.linearRampToValueAtTime(0.052 * clamped, now + 0.0012);
+    bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.011);
 
-    osc.connect(lp);
-    lp.connect(oGain);
-    oGain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.03);
+    body.connect(lp);
+    lp.connect(bGain);
+    bGain.connect(ctx.destination);
+    body.start(now);
+    body.stop(now + 0.013);
   }
 
-  /** Advance film transport according to timeline delta & scroll speed (capped at authentic 24fps). */
+  /** Advance mechanical dial detent according to scroll distance & speed. */
   advance(deltaSeconds: number, velocity: number) {
     const absDelta = Math.abs(deltaSeconds);
     if (absDelta < 0.0004) return;
@@ -167,40 +165,22 @@ class FilmProjectorSynth {
     if (!ctx || ctx.state !== "running") return;
 
     this.accumDistance += absDelta;
-    // One 35mm frame notch every ~0.075s of cinema timeline travel
-    const FRAME_STEP = 0.075;
+    // Deliberate, tactile mechanical notch spacing (~0.105s timeline step)
+    const DETENT_STEP = 0.105;
     const nowMs = performance.now();
-    // Cap at ~24fps (42ms min spacing) so rapid scrolls sound like an authentic cinema projector reel
-    if (this.accumDistance >= FRAME_STEP && nowMs - this.lastClickAt >= 42) {
-      this.accumDistance = this.accumDistance % FRAME_STEP;
+    // Min 52ms spacing keeps fast scrolls silky and prevents harsh buzz
+    if (this.accumDistance >= DETENT_STEP && nowMs - this.lastClickAt >= 52) {
+      this.accumDistance = this.accumDistance % DETENT_STEP;
       this.lastClickAt = nowMs;
-      const intensity = Math.min(1, 0.4 + Math.min(velocity, 12) * 0.05);
-      this.triggerSprocketClick(ctx, intensity);
-    }
-
-    // Layer 3: Subtle celluloid gate whir while reel is actively moving
-    this.ensureWhirLoop(ctx);
-    if (this.whirGain) {
-      const targetWhir = Math.min(0.014, Math.max(0.0001, velocity * 0.0014));
-      this.whirGain.gain.setTargetAtTime(targetWhir, ctx.currentTime, 0.035);
-      if (this.whirTimer !== null) window.clearTimeout(this.whirTimer);
-      this.whirTimer = window.setTimeout(() => {
-        if (this.ctx && this.whirGain) {
-          this.whirGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.045);
-        }
-      }, 110);
+      // Slightly soften amplitude during very fast spins so rapid scrolling stays refined
+      const speedSoftener = velocity > 9 ? 0.72 : 1.0;
+      const intensity = Math.min(0.92, (0.58 + Math.min(velocity, 8) * 0.035) * speedSoftener);
+      this.triggerMechanicalTick(ctx, intensity, deltaSeconds >= 0 ? 1 : -1);
     }
   }
 
   silence() {
     this.accumDistance = 0;
-    if (this.whirTimer !== null) {
-      window.clearTimeout(this.whirTimer);
-      this.whirTimer = null;
-    }
-    if (this.ctx && this.whirGain) {
-      this.whirGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.03);
-    }
   }
 
   dispose() {
@@ -208,8 +188,7 @@ class FilmProjectorSynth {
     if (this.ctx) {
       this.ctx.close().catch(() => undefined);
       this.ctx = null;
-      this.whirGain = null;
-      this.noiseBuffer = null;
+      this.impulseBuffer = null;
     }
   }
 }
@@ -222,13 +201,13 @@ export function SoundscapeProvider({ children }: { children: ReactNode }) {
   const duckKeysRef = useRef<Set<string>>(new Set());
   const playingAudibleVideosRef = useRef<Set<HTMLVideoElement>>(new Set());
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const synthRef = useRef<FilmProjectorSynth | null>(null);
+  const synthRef = useRef<MechanicalDetentSynth | null>(null);
   const fadeFrameRef = useRef<number>(0);
   const restoreTimerRef = useRef<number | null>(null);
   const lastTimelineFoleyAtRef = useRef<number>(0);
 
   const getSynth = useCallback(() => {
-    if (!synthRef.current) synthRef.current = new FilmProjectorSynth();
+    if (!synthRef.current) synthRef.current = new MechanicalDetentSynth();
     return synthRef.current;
   }, []);
 
@@ -430,7 +409,8 @@ export function SoundscapeProvider({ children }: { children: ReactNode }) {
     const onGlobalScroll = () => {
       const now = performance.now();
       const nextY = window.scrollY;
-      const dy = Math.abs(nextY - lastY);
+      const signedDy = nextY - lastY;
+      const dy = Math.abs(signedDy);
       const dt = Math.max(0.016, (now - lastScrollAt) / 1000);
       lastY = nextY;
       lastScrollAt = now;
@@ -441,9 +421,9 @@ export function SoundscapeProvider({ children }: { children: ReactNode }) {
       if (duckKeysRef.current.size > 0 || playingAudibleVideosRef.current.size > 0) return;
       if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      // Map ~56px of vertical subpage scroll to one 35mm film frame notch (0.075s equivalent)
-      const equivalentDelta = (dy / 56) * 0.075;
-      const equivalentVelocity = Math.min(12, equivalentDelta / dt);
+      // Map ~72px of vertical subpage scroll to one precision mechanical detent notch (0.105s equivalent)
+      const equivalentDelta = (signedDy / 72) * 0.105;
+      const equivalentVelocity = Math.min(12, Math.abs(equivalentDelta) / dt);
       getSynth().advance(equivalentDelta, equivalentVelocity);
     };
 
