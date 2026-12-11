@@ -528,13 +528,10 @@ export function createMotionScene(canvas, options = {}) {
     for (const [dx, n] of related) filmCard(n, distance + dx);
     if (drawMain) filmCard("heroMotion", distance);
     g.restore();
-    const a = A(t, 14.8, 15.8, 17.3, 18.0);
-    const exitLift = Q(t, 17.3, 18.0) * 14;
+    const a = A(t, 14.8, 15.8, 18.0, 19.4);
     if (a > 0.005) {
       g.save();
       g.globalAlpha = a;
-      g.save();
-      g.translate(0, -exitLift);
       text("从想法", 70, 292, 73, BLACK, 700);
       text("到每一帧。", 70, 385, 73, BLACK, 700);
       text("CREATIVE / FROM START TO FINISH", 73, 445, 14, "#777", 500);
@@ -549,7 +546,6 @@ export function createMotionScene(canvas, options = {}) {
         text(r[2], 1130, y + 82, 17, "#777");
         line(1130, y + 111, 1530, y + 111, "#ddd");
       });
-      g.restore();
       // Solid top bar with soft feathered lower edge keeps WORK / STUDIO crisp above the vertical filmstrip.
       const navScrim = g.createLinearGradient(0, 84, 0, 132);
       navScrim.addColorStop(0, "rgba(250,250,248,1)");
@@ -575,57 +571,93 @@ export function createMotionScene(canvas, options = {}) {
     [1, 1, "ghost-stories", "古代穿越怪谈 / AI 影视"],
   ];
 
-  function gallery(t, mask = true) {
-    const dim = mask ? Q2(t, 18.0, 18.95) : 1;
-    const rot = Q2(t, 18.55, 21.1);
-    const z = M(0.48, 0.46, Q2(t, 18.55, 22.0));
-    const ang = M(Math.PI / 2, 0, rot);
-    const cy = M(450, 510, Q2(t, 18.55, 21.35));
+  const easeOutQuart = (n) => 1 - Math.pow(1 - C(n), 4);
 
-    // Smooth cinema-dimming crossfade replaces the hard horizontal wipe so the filmstrip dissolves cleanly into darkroom black before rotation peaks.
-    if (dim < 0.999) {
-      timeline(18, false);
-      g.save();
-      g.globalAlpha = dim;
-      rect(0, 0, W, H, BLACK);
-      g.restore();
+  function gallery(t, mask = true) {
+    const wipe = mask ? Q2(t, 18.0, 20.2) : 1;
+    const rot = mask ? Q2(t, 18.0, 20.4) : 1;
+    const z = M(0.48, 0.46, Q2(t, 18.0, 22.0));
+    const ang = M(Math.PI / 2, 0, rot);
+    const top = M(900, 0, wipe);
+    const cy = M(450, 510, Q2(t, 18.2, 21.0));
+
+    // Preserve the signature bottom-up black curtain wipe from the vertical filmstrip.
+    if (mask && wipe < 0.999) {
+      timeline(Math.min(t, 18), false);
     } else {
       rect(0, 0, W, H, BLACK);
     }
 
-    const labelAlpha = Q2(t, 20.6, 21.55);
+    const labelAlpha = mask ? Q2(t, 21.1, 21.95) : 1;
+    const labelLift = (1 - labelAlpha) * 6;
 
-    // Peripheral 8 works blossom radially around the rotating centerpiece once the vertical filmstrip dims away (zero duplicate-card overlap).
-    for (const [col, row, n, label] of grid) {
-      if (col === 0 && row === 0) continue;
+    g.save();
+    if (mask && wipe < 0.999) {
+      g.beginPath();
+      g.rect(0, top, W, H - top);
+      g.clip();
+    }
+    rect(0, 0, W, H, BLACK);
+
+    // Stage 1 & 2 physical 9-grid unfold from behind the centerpiece:
+    // First the 4 cardinal neighbors slide out along the cross axis, then the 4 corners fan out diagonally.
+    // Draw corners first so cardinal cards glide cleanly over them, and the centerpiece stays on top of all 8.
+    const unfoldOrder = [
+      ...grid.filter(([col, row]) => Math.abs(col) + Math.abs(row) === 2),
+      ...grid.filter(([col, row]) => Math.abs(col) + Math.abs(row) === 1),
+    ];
+
+    for (const [col, row, n, label] of unfoldOrder) {
       const isCorner = Math.abs(col) + Math.abs(row) === 2;
-      const startT = isCorner ? 18.95 : 18.68;
-      const endT = isCorner ? 21.25 : 21.0;
-      const bloom = mask ? Q2(t, startT, endT) : 1;
-      if (bloom <= 0.005) continue;
+      const startT = isCorner ? 19.6 : 19.05;
+      const dur = isCorner ? 2.1 : 1.95;
+      const raw = mask ? C((t - startT) / dur) : 1;
+      if (raw <= 0.001) continue;
 
-      const spread = M(0.74, 1.0, bloom);
-      const cardScale = M(0.86, 1.0, bloom);
-      const dx = col * 660 * z * spread;
-      const dy = row * 435 * z * spread;
-      const x = 800 + dx * Math.cos(ang) - dy * Math.sin(ang);
-      const y = cy + dx * Math.sin(ang) + dy * Math.cos(ang);
+      const unfold = easeOutQuart(raw);
+      const appear = mask ? C((t - startT) / 0.38) : 1;
+      const startRatio = isCorner ? 0.24 : 0.0;
+      const dist = M(startRatio, 1.0, unfold);
+      const cardScale = M(isCorner ? 0.78 : 0.85, 1.0, unfold);
+
+      const targetDx = col * 660 * z;
+      const targetDy = row * 435 * z;
+      const dx = targetDx * dist;
+      const dy = targetDy * dist;
+
+      // Subtle cohesive rotation during early unfold that settles crisp and flat into the 3x3 matrix.
+      const orbitAng = ang * 0.45;
+      const x = 800 + dx * Math.cos(orbitAng) - dy * Math.sin(orbitAng);
+      const y = cy + dx * Math.sin(orbitAng) + dy * Math.cos(orbitAng);
+      const cardTilt = isCorner ? col * row * -0.14 * (1 - unfold) + orbitAng : orbitAng;
 
       g.save();
-      g.globalAlpha = bloom;
-      card(n, x, y, 610 * z * cardScale, 343.125 * z * cardScale, ang, false);
+      g.globalAlpha = appear;
+      if (unfold < 0.98) {
+        g.shadowColor = "rgba(0, 0, 0, 0.48)";
+        g.shadowBlur = 22 * (1 - unfold);
+      }
+      card(n, x, y, 610 * z * cardScale, 343.125 * z * cardScale, cardTilt, false);
       if (labelAlpha > 0.01) {
-        g.globalAlpha = bloom * labelAlpha;
-        text(label, x - 305 * z, y + 195 * z, 12, "#929697");
+        g.shadowBlur = 0;
+        g.globalAlpha = appear * labelAlpha;
+        text(label, x - 305 * z, y + 195 * z + labelLift, 12, "#929697");
       }
       g.restore();
     }
 
-    // Centerpiece heroMotion stays continuously anchored from the 18s vertical filmstrip through the 90->0 deg settle.
+    // Subtle curtain top edge hairline while rising
+    if (mask && wipe > 0.02 && wipe < 0.98) {
+      rect(0, top, W, 1, "rgba(255, 255, 255, 0.14)");
+    }
+    g.restore();
+
+    // Centerpiece heroMotion stays continuously anchored on top while the 8 works unfold out from behind it.
     g.save();
-    if (rot > 0.01 && rot < 0.99) {
-      g.shadowColor = "rgba(0, 0, 0, 0.55)";
-      g.shadowBlur = 34 * Math.sin(rot * Math.PI);
+    if (t > 18.8 && t < 21.6) {
+      const lift = Math.sin(C((t - 18.8) / 2.8) * Math.PI);
+      g.shadowColor = "rgba(0, 0, 0, 0.62)";
+      g.shadowBlur = 38 * lift;
     }
     card("heroMotion", 800, cy, 610 * z, 343.125 * z, ang, false);
     g.restore();
@@ -633,13 +665,13 @@ export function createMotionScene(canvas, options = {}) {
     if (labelAlpha > 0.01) {
       g.save();
       g.globalAlpha = labelAlpha;
-      text("LIUKER / 全部作品 ↗", 800 - 305 * z, cy + 195 * z, 12, "#e7e5dd");
+      text("LIUKER / 全部作品 ↗", 800 - 305 * z, cy + 195 * z + labelLift, 12, "#e7e5dd");
       g.restore();
     }
 
-    const headerAlpha = Q2(t, 20.4, 21.6);
+    const headerAlpha = mask ? Q2(t, 20.1, 21.3) : 1;
     if (headerAlpha > 0.005) {
-      const rise = (1 - headerAlpha) * 10;
+      const rise = (1 - headerAlpha) * 12;
       g.save();
       g.globalAlpha = headerAlpha;
       header(true);

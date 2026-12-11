@@ -53,11 +53,6 @@ const smoothstep = (n: number) => {
   return v * v * (3 - 2 * v);
 };
 
-const smootherstep = (n: number) => {
-  const v = Math.max(0, Math.min(1, n));
-  return v * v * v * (v * (v * 6 - 15) + 10);
-};
-
 type TimelineSlice = {
   heroVisible: boolean;
   canvasHeaderVisible: boolean;
@@ -72,12 +67,12 @@ type TimelineSlice = {
 function computeSlice(t: number): TimelineSlice {
   return {
     heroVisible: t < 4.9,
-    canvasHeaderVisible: (t >= 15.2 && t < 17.9) || t >= 20.6,
-    servicesVisible: t >= 15.2 && t < 17.8,
-    galleryActive: t >= 21.0 && t < 25.2,
+    canvasHeaderVisible: t >= 15.2,
+    servicesVisible: t >= 15.2 && t < 18.2,
+    galleryActive: t >= 21.4 && t < 25.2,
     contactActive: t >= 34.4,
     utilitiesVisible: t >= 4.2,
-    dark: t < 7.4 || (t >= 18.55 && t < 29) || t >= 34.4,
+    dark: t < 7.4 || (t >= 20.1 && t < 29) || t >= 34.4,
     chapterIndex: [0, 7.1, 11, 18, 29, 32].reduce((active, start, i) => (t >= start ? i : active), 0),
   };
 }
@@ -101,7 +96,6 @@ export function MotionHome() {
   const english = !zh;
 
   const journey = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const progressBar = useRef<HTMLDivElement>(null);
   const heroOverlayRef = useRef<HTMLDivElement>(null);
@@ -232,21 +226,6 @@ export function MotionHome() {
         const heroAlpha = 1 - smoothstep((next - 3.4) / 1.4);
         heroOverlayRef.current.style.opacity = heroAlpha.toFixed(3);
         heroOverlayRef.current.style.pointerEvents = heroAlpha > 0.12 ? "auto" : "none";
-      }
-
-      if (viewportRef.current) {
-        if (next >= 18 && next < 19.05) {
-          // Match the canvas dimming curve pixel-for-pixel so letterbox bars fade in lockstep with the stage.
-          const dim = smootherstep((next - 18) / 0.95);
-          const r = Math.round(250 + (16 - 250) * dim);
-          const g = Math.round(250 + (17 - 250) * dim);
-          const b = Math.round(248 + (18 - 248) * dim);
-          viewportRef.current.style.transition = "none";
-          viewportRef.current.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
-        } else {
-          viewportRef.current.style.transition = "";
-          viewportRef.current.style.backgroundColor = "";
-        }
       }
 
       const nextSlice = computeSlice(next);
@@ -382,7 +361,7 @@ export function MotionHome() {
       </div>
 
       <div ref={journey} className="motion-desktop-journey" hidden={!enhanced} aria-hidden={!enhanced || undefined}>
-        <div ref={viewportRef} className="motion-desktop-viewport">
+        <div className="motion-desktop-viewport">
           <div className="motion-desktop-stage">
             <canvas
               ref={canvas}
