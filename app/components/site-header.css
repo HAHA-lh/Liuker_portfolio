@@ -81,12 +81,19 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: border-color 180ms ease, color 180ms ease;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 140ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .site-nav-lang:hover {
   border-color: var(--brand-red);
   color: var(--brand-red);
+}
+
+.site-nav-lang:active {
+  transform: scale(0.96);
 }
 
 .site-nav-cta {
@@ -101,12 +108,29 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 140ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.site-nav-cta span {
+  display: inline-block;
+  transition: transform 200ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .site-nav-cta:hover {
   background: var(--brand-red);
   color: #fff;
+}
+
+.site-nav-cta:hover span {
+  transform: translate(2px, -2px);
+}
+
+.site-nav-cta:active {
+  background: var(--brand-red-press, #c4141c);
+  transform: scale(0.97);
 }
 
 @media (max-width: 780px) {

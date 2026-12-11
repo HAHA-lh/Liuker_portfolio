@@ -64,13 +64,22 @@
   background: rgba(10, 11, 12, 0.72);
   color: #fff;
   cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 140ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .editorial-reel-close:hover,
 .editorial-reel-close:focus-visible {
-  background: #e21b24;
-  border-color: #e21b24;
+  background: var(--brand-red, #e21b24);
+  border-color: var(--brand-red, #e21b24);
+}
+
+.editorial-reel-close:active {
+  background: var(--brand-red-press, #c4141c);
+  border-color: var(--brand-red-press, #c4141c);
+  transform: scale(0.93);
 }
 
 .editorial-reel-status {
@@ -107,11 +116,21 @@
   color: #fff;
   font-size: 0.82rem;
   cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 140ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .editorial-reel-retry:hover {
-  border-color: #e21b24;
-  background: #e21b24;
+  border-color: var(--brand-red, #e21b24);
+  background: var(--brand-red, #e21b24);
+}
+
+.editorial-reel-retry:active {
+  border-color: var(--brand-red-press, #c4141c);
+  background: var(--brand-red-press, #c4141c);
+  transform: scale(0.96);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,7 +4,7 @@ import "@fontsource/kanit/400.css";
 import "@fontsource/kanit/500.css";
 import "@fontsource/kanit/600.css";
 import "@fontsource/kanit/700.css";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { HomeStaticFallback, SCREENING_INDEX_ITEMS } from "./components/HomeStaticFallback";
@@ -123,6 +123,39 @@ export function MotionHome() {
   const [notice, setNotice] = useState("");
   const [hoveredScreeningIndex, setHoveredScreeningIndex] = useState<string | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hotspotHoverRef = useRef<string | null>(null);
+  const hotspotPressedRef = useRef<string | null>(null);
+
+  const syncHotspot = useCallback((nextHover: string | null, nextPressed: string | null) => {
+    hotspotHoverRef.current = nextHover;
+    hotspotPressedRef.current = nextPressed;
+    scene.current?.setHotspotState(nextHover, nextPressed);
+  }, []);
+
+  const bindHotspot = useCallback(
+    (id: string) => ({
+      onPointerEnter: () => syncHotspot(id, hotspotPressedRef.current),
+      onPointerLeave: () =>
+        syncHotspot(
+          hotspotHoverRef.current === id ? null : hotspotHoverRef.current,
+          hotspotPressedRef.current === id ? null : hotspotPressedRef.current,
+        ),
+      onPointerDown: () => syncHotspot(id, id),
+      onPointerUp: () => syncHotspot(hotspotHoverRef.current, hotspotPressedRef.current === id ? null : hotspotPressedRef.current),
+      onPointerCancel: () =>
+        syncHotspot(
+          hotspotHoverRef.current === id ? null : hotspotHoverRef.current,
+          hotspotPressedRef.current === id ? null : hotspotPressedRef.current,
+        ),
+      onFocus: () => syncHotspot(id, hotspotPressedRef.current),
+      onBlur: () =>
+        syncHotspot(
+          hotspotHoverRef.current === id ? null : hotspotHoverRef.current,
+          hotspotPressedRef.current === id ? null : hotspotPressedRef.current,
+        ),
+    }),
+    [syncHotspot],
+  );
 
   const enhanced = eligible && ready && !staticView;
   const closeReel = useCallback(() => setShowreel(false), []);
@@ -240,6 +273,17 @@ export function MotionHome() {
       }
 
       const nextSlice = computeSlice(next);
+      const staleHover = hotspotHoverRef.current;
+      if (
+        staleHover &&
+        ((staleHover.startsWith("service-") && !nextSlice.servicesVisible) ||
+          (staleHover.startsWith("contact-") && !nextSlice.contactActive) ||
+          (staleHover.startsWith("nav-") && !nextSlice.canvasHeaderVisible))
+      ) {
+        hotspotHoverRef.current = null;
+        hotspotPressedRef.current = null;
+        scene.current?.setHotspotState(null, null);
+      }
       setSlice((prev) => (sameSlice(prev, nextSlice) ? prev : nextSlice));
     };
 
@@ -460,7 +504,10 @@ export function MotionHome() {
               </div>
 
               {/* Right Screening Window Overlay (Canvas renders live 16:9 video cleanly unobstructed beneath) */}
-              <div className="sr-screen-cell">
+              <div
+                className="sr-screen-cell"
+                data-previewing={hoveredScreeningIndex !== null ? "true" : undefined}
+              >
                 <div className="sr-rec-meta" aria-live="polite">
                   <span className="sr-rec-dot" aria-hidden="true" />
                   {activeScreeningItem ? (
@@ -566,21 +613,21 @@ export function MotionHome() {
             {/* ORIGINAL 38s TIMELINE INTERACTIVE HOTSPOTS (Chapters 03–06) */}
             {canvasHeaderVisible && (
               <nav aria-label={english ? "Primary navigation" : "主导航"}>
-                <button type="button" className="motion-hotspot" style={box(52, 24, 175, 52)} onClick={() => goTo(0, "home")} aria-label={english ? "Back to top" : "回到顶部"} />
-                <Link prefetch={false} className="motion-hotspot" style={box(646, 32, 92, 38)} href="/work" aria-label={english ? "Work" : "作品"} />
-                <a className="motion-hotspot" style={box(756, 32, 108, 38)} href="#about" onClick={(e) => { e.preventDefault(); goTo(30, "about"); }} aria-label={english ? "Studio and about" : "关于我"} />
-                <Link prefetch={false} className="motion-hotspot" style={box(1352, 18, 192, 60)} href="/contact" aria-label={english ? "Let's talk" : "联系合作"} />
+                <button type="button" className="motion-hotspot" style={box(52, 24, 175, 52)} onClick={() => goTo(0, "home")} aria-label={english ? "Back to top" : "回到顶部"} {...bindHotspot("nav-brand")} />
+                <Link prefetch={false} className="motion-hotspot" style={box(646, 32, 92, 38)} href="/work" aria-label={english ? "Work" : "作品"} {...bindHotspot("nav-work")} />
+                <a className="motion-hotspot" style={box(756, 32, 108, 38)} href="#about" onClick={(e) => { e.preventDefault(); goTo(30, "about"); }} aria-label={english ? "Studio and about" : "关于我"} {...bindHotspot("nav-about")} />
+                <Link prefetch={false} className="motion-hotspot" style={box(1352, 18, 192, 60)} href="/contact" aria-label={english ? "Let's talk" : "联系合作"} {...bindHotspot("nav-contact")} />
               </nav>
             )}
 
             {servicesVisible && (
               <nav aria-label={english ? "Creative services" : "创作方向"}>
                 {[
-                  { href: "/portfolio/film-post", y: 275, zh: "品牌影片", en: "Brand film" },
-                  { href: "/portfolio/aigc", y: 435, zh: "AI / CGI", en: "AI / CGI" },
-                  { href: "/work", y: 595, zh: "动态设计", en: "Motion design" },
+                  { id: "service-0", href: "/portfolio/film-post", y: 255, zh: "品牌影片", en: "Brand film" },
+                  { id: "service-1", href: "/portfolio/aigc", y: 417, zh: "AI / CGI", en: "AI / CGI" },
+                  { id: "service-2", href: "/work", y: 579, zh: "动态设计", en: "Motion design" },
                 ].map((item) => (
-                  <Link prefetch={false} key={item.href} className="motion-hotspot" style={box(1120, item.y, 420, 115)} href={item.href} aria-label={english ? item.en : item.zh} />
+                  <Link prefetch={false} key={item.href} className="motion-hotspot" style={box(1120, item.y, 420, 128)} href={item.href} aria-label={english ? item.en : item.zh} {...bindHotspot(item.id)} />
                 ))}
               </nav>
             )}
@@ -610,19 +657,31 @@ export function MotionHome() {
 
             {contactActive && (
               <>
-                <a className="motion-hotspot" style={box(65, 688, 540, 62)} href="mailto:541067143@qq.com" aria-label={english ? "Email 541067143@qq.com" : "发送邮件至 541067143@qq.com"} />
-                <button type="button" className="motion-hotspot" style={box(65, 755, 370, 55)} onClick={copyWechat} aria-label={english ? "Copy WeChat ID a541067143" : "复制微信号 a541067143"} />
-                <a className="motion-hotspot" style={box(1310, 755, 235, 55)} href="tel:+8615072059913" aria-label={english ? "Call 15072059913" : "拨打 15072059913"} />
-                <Link prefetch={false} className="motion-hotspot" style={box(1390, 650, 160, 120)} href="/contact" aria-label={english ? "Start a project" : "发起合作需求"} />
+                <a className="motion-hotspot" style={box(65, 688, 540, 66)} href="mailto:541067143@qq.com" aria-label={english ? "Email 541067143@qq.com" : "发送邮件至 541067143@qq.com"} {...bindHotspot("contact-email")} />
+                <button type="button" className="motion-hotspot" style={box(65, 755, 370, 55)} onClick={copyWechat} aria-label={english ? "Copy WeChat ID a541067143" : "复制微信号 a541067143"} {...bindHotspot("contact-wechat")} />
+                <a className="motion-hotspot" style={box(1310, 755, 235, 55)} href="tel:+8615072059913" aria-label={english ? "Call 15072059913" : "拨打 15072059913"} {...bindHotspot("contact-phone")} />
+                <Link prefetch={false} className="motion-hotspot" style={box(1390, 650, 160, 120)} href="/contact" aria-label={english ? "Start a project" : "发起合作需求"} {...bindHotspot("contact-enter")} />
               </>
             )}
 
             {utilitiesVisible && (
-              <div className="motion-utilities">
-                <button type="button" onClick={() => setShowreel(true)}>{english ? "Play showreel ↗" : "播放作品集 ↗"}</button>
-                <button type="button" onClick={() => { setLanguage(english ? "zh" : "en"); setNotice(""); }} aria-label={english ? "切换中文" : "Switch to English"}>{english ? "中文" : "EN"}</button>
-                <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused}>{paused ? (english ? "Play motion" : "播放动态") : (english ? "Pause motion" : "暂停动态")}</button>
-                <button type="button" onClick={() => { setStaticView(true); scrollTo(0, 0); }}>{english ? "Simple view" : "简洁浏览"}</button>
+              <div className="motion-utilities" role="toolbar" aria-label={english ? "Timeline controls" : "画面与播放控制"}>
+                <button type="button" onClick={() => setShowreel(true)}>
+                  {english ? "Showreel ↗" : "播放作品集 ↗"}
+                </button>
+                <span className="motion-utilities-sep" aria-hidden="true" />
+                <button type="button" onClick={() => { setLanguage(english ? "zh" : "en"); setNotice(""); }} aria-label={english ? "切换中文" : "Switch to English"}>
+                  {english ? "中文" : "EN"}
+                </button>
+                <span className="motion-utilities-sep" aria-hidden="true" />
+                <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused}>
+                  {paused ? <Play size={11} strokeWidth={2} aria-hidden="true" /> : <Pause size={11} strokeWidth={2} aria-hidden="true" />}
+                  <span>{paused ? (english ? "Play" : "播放动态") : (english ? "Pause" : "暂停动态")}</span>
+                </button>
+                <span className="motion-utilities-sep" aria-hidden="true" />
+                <button type="button" onClick={() => { setStaticView(true); scrollTo(0, 0); }}>
+                  {english ? "Simple view" : "简洁浏览"}
+                </button>
               </div>
             )}
           </div>
@@ -633,10 +692,13 @@ export function MotionHome() {
                 key={chapter.hash}
                 href={`#${chapter.hash}`}
                 aria-label={english ? chapter.en : chapter.zh}
-                title={english ? chapter.en : chapter.zh}
                 aria-current={i === chapterIndex ? "step" : undefined}
                 onClick={(e) => { e.preventDefault(); goTo(chapter.time, chapter.hash); }}
-              />
+              >
+                <span className="motion-chapter-tip" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")} {english ? chapter.en : chapter.zh}
+                </span>
+              </a>
             ))}
           </nav>
 

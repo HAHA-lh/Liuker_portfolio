@@ -1,5 +1,7 @@
 :root {
   --brand-red: #e21b24;
+  --brand-red-press: #c4141c;
+  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-fast: 0.32s;
   --motion-medium: 0.78s;
   --motion-slow: 1.4s;

@@ -15,6 +15,7 @@ import { createFilmMaterial } from "./film-material.mjs";
  * @property {(time: number) => void} setProgress Set the 0–38 second camera timeline.
  * @property {(language: MotionLanguage) => void} setLanguage
  * @property {(assetName: string | null) => void} setPreviewAsset
+ * @property {(hoverId: string | null, pressedId?: string | null) => void} setHotspotState
  * @property {(paused: boolean) => void} setPaused Host-controlled media pause.
  * @property {() => void} startLive Enable the looping hero video, subject to visibility.
  * @property {() => void} dispose Release callbacks, listeners and media resources.
@@ -35,6 +36,8 @@ export function createMotionScene(canvas, options = {}) {
   const previewVideoSrcs = options.previewVideoSrcs || {};
   let language = options.language === "en" ? "en" : "zh";
   let previewAsset = null;
+  let hoveredHotspot = null;
+  let pressedHotspot = null;
   const reducedMotion = Boolean(options.reducedMotion);
   let disposed = false;
   let paused = false;
@@ -48,7 +51,10 @@ export function createMotionScene(canvas, options = {}) {
   const H = 900;
   const BLACK = "#101112";
   const WHITE = "#fafaf8";
-  const RED = "#ff294f";
+  const RED = "#e21b24";
+  const RED_PRESS = "#c4141c";
+  const RED_BASE = "#8f0e15";
+  const RED_HILITE = "#ff7d82";
   const SANS_FONT = 'Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
   let dpr = Math.min(Math.max(view?.devicePixelRatio || 1, 1), 2);
   const syncCanvasResolution = () => {
@@ -347,26 +353,59 @@ export function createMotionScene(canvas, options = {}) {
 
   function header(dark = false) {
     const ink = dark ? WHITE : BLACK;
+    const muted = dark ? "#a8aba6" : "#4f5357";
     text("LIUKER", 65, 62, 32, ink, 900);
-    text("WORK", 660, 57, 15, ink, 600);
-    text("STUDIO", 770, 57, 15, ink, 600);
-    pill("联系合作 ↗", 1360, 23, 175, dark ? WHITE : BLACK, dark ? BLACK : WHITE);
+    g.save();
+    g.font = `900 32px ${SANS_FONT}`;
+    const brandW = g.measureText("LIUKER").width;
+    g.restore();
+    text(".", 65 + brandW + 1, 62, 32, RED, 900);
+
+    const workHot = hoveredHotspot === "nav-work";
+    const aboutHot = hoveredHotspot === "nav-about";
+    text("WORK", 660, 57, 15, workHot ? ink : muted, 600);
+    if (workHot) line(660, 64, 709, 64, RED, 2);
+    text("STUDIO", 770, 57, 15, aboutHot ? ink : muted, 600);
+    if (aboutHot) line(770, 64, 830, 64, RED, 2);
+
+    const talkPressed = pressedHotspot === "nav-contact";
+    const talkHot = hoveredHotspot === "nav-contact" || talkPressed;
+    const talkFill = talkPressed ? RED_PRESS : talkHot ? RED : dark ? WHITE : BLACK;
+    const talkInk = talkHot ? "#fff" : dark ? BLACK : WHITE;
+    g.save();
+    if (talkPressed) {
+      g.translate(1447.5, 47.5);
+      g.scale(0.97, 0.97);
+      g.translate(-1447.5, -47.5);
+    }
+    pill("联系合作 ↗", 1360, 23, 175, talkFill, talkInk);
+    g.restore();
     line(65, 87, 1535, 87, dark ? "#ffffff25" : "#10111218");
   }
 
   function footer(n, s, dark = false) {
-    text(n, 65, 858, 15, dark ? "#bbb" : "#666", 500);
-    text(s, 1535, 858, 14, dark ? "#bbb" : "#666", 400, "right");
+    text(n, 65, 842, 14, dark ? "#a9ada9" : "#666", 500);
+    text(s, 1535, 842, 13, dark ? "#909490" : "#666", 400, "right");
   }
 
-  function key(x, y, s = 1, press = 0) {
+  function key(x, y, s = 1, press = 0, active = false) {
+    const travel = Math.max(0, Math.min(1, press)) * 7;
+    const capFill = press >= 0.9 ? RED_PRESS : active ? "#ef252e" : RED;
     g.save();
     g.translate(x, y);
     g.scale(s, s);
-    round(-55, 9, 110, 59, 11, "#a8112d");
-    round(-55, -press * 7, 110, 58, 11, RED);
-    line(-44, 7 - press * 7, 44, 7 - press * 7, "#ff8ba0", 1);
-    text("ENTER ↵", 0, 33 - press * 7, 17, "#fff", 700, "center");
+    round(-55, 9, 110, 59, 11, RED_BASE);
+    if (active && press < 0.9) {
+      g.save();
+      g.shadowColor = "rgba(226, 27, 36, 0.42)";
+      g.shadowBlur = 18;
+      round(-55, travel, 110, 58, 11, capFill);
+      g.restore();
+    } else {
+      round(-55, travel, 110, 58, 11, capFill);
+    }
+    line(-44, 7 + travel, 44, 7 + travel, active ? "#ffa1a5" : RED_HILITE, 1);
+    text("ENTER ↵", 0, 33 + travel, 17, "#fff", 700, "center");
     g.restore();
   }
 
@@ -605,10 +644,17 @@ export function createMotionScene(canvas, options = {}) {
         ["03", "动态设计", "用节奏、形态与运动表达。"],
       ].forEach((r, i) => {
         const y = 270 + i * 162;
-        text(r[0], 1130, y, 14, "#777");
-        text(r[1], 1130, y + 48, 34, BLACK, 600);
-        text(r[2], 1130, y + 82, 17, "#777");
-        line(1130, y + 111, 1530, y + 111, "#ddd");
+        const id = `service-${i}`;
+        const isPressed = pressedHotspot === id;
+        const isHot = hoveredHotspot === id || isPressed;
+        const shift = isPressed ? 5 : isHot ? 10 : 0;
+        text(r[0], 1130, y, 14, isHot ? RED : "#777", isHot ? 600 : 400);
+        text(r[1], 1130 + shift, y + 48, 34, isHot ? "#0b0b0c" : BLACK, 600);
+        if (isHot) {
+          text("↗", 1530, y + 45, 22, isPressed ? RED_PRESS : RED, 600, "right");
+        }
+        text(r[2], 1130 + Math.round(shift * 0.4), y + 82, 17, isHot ? "#2e3133" : "#777");
+        line(1130, y + 111, 1530, y + 111, isPressed ? RED_PRESS : isHot ? RED : "#ddd", isHot ? 2 : 1);
       });
       // Solid top bar with soft feathered lower edge keeps WORK / STUDIO crisp above the vertical filmstrip.
       const navScrim = g.createLinearGradient(0, 84, 0, 132);
@@ -831,10 +877,23 @@ export function createMotionScene(canvas, options = {}) {
     text("LET’S MAKE", 65, 360, 136, WHITE, 900);
     text("THE NEXT FRAME.", 65, 511, 136, WHITE, 900);
     text("下一个值得被看见的画面，从这里开始。", 73, 604, 26, "#bbb");
-    key(1470, 670, 1.2, 0);
-    text("541067143@qq.com", 72, 736, 32, WHITE, 400);
-    text("WECHAT  a541067143", 72, 787, 18, "#888");
-    text("150 7205 9913", 1535, 787, 18, "#888", 400, "right");
+    const enterPressed = pressedHotspot === "contact-enter";
+    const enterHovered = hoveredHotspot === "contact-enter";
+    const enterPress = enterPressed ? 1 : enterHovered ? 0.32 : 0;
+    key(1470, 670, 1.2, enterPress, enterHovered || enterPressed);
+
+    const emailHot = hoveredHotspot === "contact-email" || pressedHotspot === "contact-email";
+    const wechatHot = hoveredHotspot === "contact-wechat" || pressedHotspot === "contact-wechat";
+    const phoneHot = hoveredHotspot === "contact-phone" || pressedHotspot === "contact-phone";
+
+    text("541067143@qq.com", 72, 736, 32, emailHot ? "#ffffff" : WHITE, 400);
+    if (emailHot) line(72, 748, 396, 748, RED, 2);
+
+    text("WECHAT  a541067143", 72, 787, 18, wechatHot ? "#f4f2ed" : "#888", wechatHot ? 500 : 400);
+    if (wechatHot) line(72, 797, 294, 797, RED, 1.5);
+
+    text("150 7205 9913", 1535, 787, 18, phoneHot ? "#f4f2ed" : "#888", phoneHot ? 500 : 400, "right");
+    if (phoneHot) line(1392, 797, 1535, 797, RED, 1.5);
     footer("06 / START SOMETHING", "LIUKER — BEYOND THE FRAME.", true);
     g.restore();
     // Switch top navigation cleanly to dark mode once the dark contact sheet reaches the header.
@@ -1046,6 +1105,15 @@ export function createMotionScene(canvas, options = {}) {
       previewAsset = nextAsset || null;
       syncPreviewVideos();
       if (sceneTime < 7.1) render(sceneTime);
+    },
+    setHotspotState(nextHover, nextPressed = null) {
+      if (disposed) return;
+      const h = nextHover || null;
+      const p = nextPressed || null;
+      if (h === hoveredHotspot && p === pressedHotspot) return;
+      hoveredHotspot = h;
+      pressedHotspot = p;
+      render(sceneTime);
     },
     setPaused(nextPaused) {
       if (disposed) return;
