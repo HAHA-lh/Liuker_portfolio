@@ -53,6 +53,11 @@ const smoothstep = (n: number) => {
   return v * v * (3 - 2 * v);
 };
 
+const smootherstep = (n: number) => {
+  const v = Math.max(0, Math.min(1, n));
+  return v * v * v * (v * (v * 6 - 15) + 10);
+};
+
 type TimelineSlice = {
   heroVisible: boolean;
   canvasHeaderVisible: boolean;
@@ -67,12 +72,12 @@ type TimelineSlice = {
 function computeSlice(t: number): TimelineSlice {
   return {
     heroVisible: t < 4.9,
-    canvasHeaderVisible: t >= 15.2,
-    servicesVisible: t >= 15.2 && t < 18.2,
-    galleryActive: t >= 20.8 && t < 25.2,
+    canvasHeaderVisible: (t >= 15.2 && t < 17.9) || t >= 20.6,
+    servicesVisible: t >= 15.2 && t < 17.8,
+    galleryActive: t >= 21.0 && t < 25.2,
     contactActive: t >= 34.4,
     utilitiesVisible: t >= 4.2,
-    dark: t < 7.4 || (t >= 20.8 && t < 29) || t >= 34.4,
+    dark: t < 7.4 || (t >= 18.55 && t < 29) || t >= 34.4,
     chapterIndex: [0, 7.1, 11, 18, 29, 32].reduce((active, start, i) => (t >= start ? i : active), 0),
   };
 }
@@ -96,6 +101,7 @@ export function MotionHome() {
   const english = !zh;
 
   const journey = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const progressBar = useRef<HTMLDivElement>(null);
   const heroOverlayRef = useRef<HTMLDivElement>(null);
@@ -200,13 +206,17 @@ export function MotionHome() {
   useEffect(() => {
     if (!enhanced) return;
     let frame = 0;
+    let lastNow = 0;
+    let targetTime = timeRef.current;
 
-    const update = () => {
-      frame = 0;
+    const readScrollTarget = () => {
       const root = journey.current;
-      if (!root) return;
+      if (!root) return targetTime;
       const range = Math.max(1, root.offsetHeight - innerHeight);
-      const next = Math.max(0, Math.min(DURATION, (-root.getBoundingClientRect().top / range) * DURATION));
+      return Math.max(0, Math.min(DURATION, (-root.getBoundingClientRect().top / range) * DURATION));
+    };
+
+    const applyTimeline = (next: number) => {
       timeRef.current = next;
       scene.current?.setProgress(next);
 
@@ -224,12 +234,55 @@ export function MotionHome() {
         heroOverlayRef.current.style.pointerEvents = heroAlpha > 0.12 ? "auto" : "none";
       }
 
+      if (viewportRef.current) {
+        if (next >= 18 && next < 19.05) {
+          // Match the canvas dimming curve pixel-for-pixel so letterbox bars fade in lockstep with the stage.
+          const dim = smootherstep((next - 18) / 0.95);
+          const r = Math.round(250 + (16 - 250) * dim);
+          const g = Math.round(250 + (17 - 250) * dim);
+          const b = Math.round(248 + (18 - 248) * dim);
+          viewportRef.current.style.transition = "none";
+          viewportRef.current.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+        } else {
+          viewportRef.current.style.transition = "";
+          viewportRef.current.style.backgroundColor = "";
+        }
+      }
+
       const nextSlice = computeSlice(next);
       setSlice((prev) => (sameSlice(prev, nextSlice) ? prev : nextSlice));
     };
 
+    const tick = (now: number) => {
+      frame = 0;
+      targetTime = readScrollTarget();
+      const dt = lastNow ? Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000)) : 1 / 60;
+      lastNow = now;
+
+      const diff = targetTime - timeRef.current;
+      if (Math.abs(diff) < 0.0012) {
+        applyTimeline(targetTime);
+        lastNow = 0;
+        return;
+      }
+
+      // Frame-rate-independent exponential damping smooths discrete mouse-wheel notches into cinema motion.
+      const ease = 1 - Math.exp(-dt * 15);
+      applyTimeline(timeRef.current + diff * ease);
+      frame = requestAnimationFrame(tick);
+    };
+
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      targetTime = readScrollTarget();
+      if (!frame) {
+        lastNow = 0;
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const snap = () => {
+      targetTime = readScrollTarget();
+      applyTimeline(targetTime);
     };
 
     const restoreHash = () => {
@@ -241,15 +294,15 @@ export function MotionHome() {
     };
 
     addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", schedule);
+    addEventListener("resize", snap);
     addEventListener("hashchange", restoreHash);
-    update();
+    snap();
     restoreHash();
 
     return () => {
       cancelAnimationFrame(frame);
       removeEventListener("scroll", schedule);
-      removeEventListener("resize", schedule);
+      removeEventListener("resize", snap);
       removeEventListener("hashchange", restoreHash);
     };
   }, [enhanced, goTo]);
@@ -329,7 +382,7 @@ export function MotionHome() {
       </div>
 
       <div ref={journey} className="motion-desktop-journey" hidden={!enhanced} aria-hidden={!enhanced || undefined}>
-        <div className="motion-desktop-viewport">
+        <div ref={viewportRef} className="motion-desktop-viewport">
           <div className="motion-desktop-stage">
             <canvas
               ref={canvas}

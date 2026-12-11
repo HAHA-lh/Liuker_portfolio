@@ -179,7 +179,12 @@ export function createMotionScene(canvas, options = {}) {
     const v = C(n);
     return v * v * (3 - 2 * v);
   };
+  const S2 = (n) => {
+    const v = C(n);
+    return v * v * v * (v * (v * 6 - 15) + 10);
+  };
   const Q = (t, a, b) => S((t - a) / (b - a));
+  const Q2 = (t, a, b) => S2((t - a) / (b - a));
   const A = (t, a, b, c, d) => Q(t, a, b) * (1 - Q(t, c, d));
 
   function rect(x, y, w, h, fill) {
@@ -523,28 +528,38 @@ export function createMotionScene(canvas, options = {}) {
     for (const [dx, n] of related) filmCard(n, distance + dx);
     if (drawMain) filmCard("heroMotion", distance);
     g.restore();
-    const a = A(t, 14.8, 15.8, 18, 19.2);
-    g.save();
-    g.globalAlpha = a;
-    text("从想法", 70, 292, 73, BLACK, 700);
-    text("到每一帧。", 70, 385, 73, BLACK, 700);
-    text("CREATIVE / FROM START TO FINISH", 73, 445, 14, "#777", 500);
-    [
-      ["01", "品牌影片", "让品牌成为被记住的画面。"],
-      ["02", "AI / CGI", "拓展现实之外的视觉可能。"],
-      ["03", "动态设计", "用节奏、形态与运动表达。"],
-    ].forEach((r, i) => {
-      const y = 270 + i * 162;
-      text(r[0], 1130, y, 14, "#777");
-      text(r[1], 1130, y + 48, 34, BLACK, 600);
-      text(r[2], 1130, y + 82, 17, "#777");
-      line(1130, y + 111, 1530, y + 111, "#ddd");
-    });
-    // Soft paper scrim behind top navigation prevents the vertical black filmstrip from obscuring WORK / STUDIO.
-    rect(0, 0, W, 92, "rgba(250,250,248,0.92)");
-    header();
-    footer("03 / CREATIVE PROCESS", "SCROLL TO FOLLOW THE FRAME");
-    g.restore();
+    const a = A(t, 14.8, 15.8, 17.3, 18.0);
+    const exitLift = Q(t, 17.3, 18.0) * 14;
+    if (a > 0.005) {
+      g.save();
+      g.globalAlpha = a;
+      g.save();
+      g.translate(0, -exitLift);
+      text("从想法", 70, 292, 73, BLACK, 700);
+      text("到每一帧。", 70, 385, 73, BLACK, 700);
+      text("CREATIVE / FROM START TO FINISH", 73, 445, 14, "#777", 500);
+      [
+        ["01", "品牌影片", "让品牌成为被记住的画面。"],
+        ["02", "AI / CGI", "拓展现实之外的视觉可能。"],
+        ["03", "动态设计", "用节奏、形态与运动表达。"],
+      ].forEach((r, i) => {
+        const y = 270 + i * 162;
+        text(r[0], 1130, y, 14, "#777");
+        text(r[1], 1130, y + 48, 34, BLACK, 600);
+        text(r[2], 1130, y + 82, 17, "#777");
+        line(1130, y + 111, 1530, y + 111, "#ddd");
+      });
+      g.restore();
+      // Solid top bar with soft feathered lower edge keeps WORK / STUDIO crisp above the vertical filmstrip.
+      const navScrim = g.createLinearGradient(0, 84, 0, 132);
+      navScrim.addColorStop(0, "rgba(250,250,248,1)");
+      navScrim.addColorStop(1, "rgba(250,250,248,0)");
+      rect(0, 0, W, 86, WHITE);
+      rect(0, 84, W, 48, navScrim);
+      header();
+      footer("03 / CREATIVE PROCESS", "SCROLL TO FOLLOW THE FRAME");
+      g.restore();
+    }
     return { z, pose };
   }
 
@@ -561,40 +576,81 @@ export function createMotionScene(canvas, options = {}) {
   ];
 
   function gallery(t, mask = true) {
-    const transition = Q(t, 18, 21);
-    const z = M(0.48, 0.46, Q(t, 18, 24));
-    const ang = M(Math.PI / 2, 0, Q(t, 18, 21));
-    const top = M(900, 0, transition);
-    const cy = M(450, 510, Q(t, 18, 22));
-    if (t < 21) timeline(Math.min(t, 18), false);
-    else rect(0, 0, W, H, BLACK);
-    g.save();
-    if (mask) {
-      g.beginPath();
-      g.rect(0, top, 1600, 900 - top);
-      g.clip();
+    const dim = mask ? Q2(t, 18.0, 18.95) : 1;
+    const rot = Q2(t, 18.55, 21.1);
+    const z = M(0.48, 0.46, Q2(t, 18.55, 22.0));
+    const ang = M(Math.PI / 2, 0, rot);
+    const cy = M(450, 510, Q2(t, 18.55, 21.35));
+
+    // Smooth cinema-dimming crossfade replaces the hard horizontal wipe so the filmstrip dissolves cleanly into darkroom black before rotation peaks.
+    if (dim < 0.999) {
+      timeline(18, false);
+      g.save();
+      g.globalAlpha = dim;
+      rect(0, 0, W, H, BLACK);
+      g.restore();
+    } else {
+      rect(0, 0, W, H, BLACK);
     }
-    rect(0, 0, W, H, BLACK);
+
+    const labelAlpha = Q2(t, 20.6, 21.55);
+
+    // Peripheral 8 works blossom radially around the rotating centerpiece once the vertical filmstrip dims away (zero duplicate-card overlap).
     for (const [col, row, n, label] of grid) {
       if (col === 0 && row === 0) continue;
-      const dx = col * 660 * z;
-      const dy = row * 435 * z;
+      const isCorner = Math.abs(col) + Math.abs(row) === 2;
+      const startT = isCorner ? 18.95 : 18.68;
+      const endT = isCorner ? 21.25 : 21.0;
+      const bloom = mask ? Q2(t, startT, endT) : 1;
+      if (bloom <= 0.005) continue;
+
+      const spread = M(0.74, 1.0, bloom);
+      const cardScale = M(0.86, 1.0, bloom);
+      const dx = col * 660 * z * spread;
+      const dy = row * 435 * z * spread;
       const x = 800 + dx * Math.cos(ang) - dy * Math.sin(ang);
       const y = cy + dx * Math.sin(ang) + dy * Math.cos(ang);
-      card(n, x, y, 610 * z, 343.125 * z, ang, false);
-      if (ang < 0.01) text(label, x - 305 * z, y + 195 * z, 12, "#929697");
+
+      g.save();
+      g.globalAlpha = bloom;
+      card(n, x, y, 610 * z * cardScale, 343.125 * z * cardScale, ang, false);
+      if (labelAlpha > 0.01) {
+        g.globalAlpha = bloom * labelAlpha;
+        text(label, x - 305 * z, y + 195 * z, 12, "#929697");
+      }
+      g.restore();
     }
-    g.restore();
-    card("heroMotion", 800, cy, 610 * z, 343.125 * z, ang, false);
-    if (ang < 0.01) text("LIUKER / 全部作品 ↗", 800 - 305 * z, cy + 195 * z, 12, "#e7e5dd");
-    const a = Q(t, 21, 22);
+
+    // Centerpiece heroMotion stays continuously anchored from the 18s vertical filmstrip through the 90->0 deg settle.
     g.save();
-    g.globalAlpha = a;
-    header(true);
-    text("SELECTED WORK", 65, 176, 58, WHITE, 900);
-    text("不同的世界，同一种好奇心。", 1530, 168, 20, "#bbb", 400, "right");
-    footer("04 / SELECTED WORK", "原有作品素材 · 作品内容保持独立");
+    if (rot > 0.01 && rot < 0.99) {
+      g.shadowColor = "rgba(0, 0, 0, 0.55)";
+      g.shadowBlur = 34 * Math.sin(rot * Math.PI);
+    }
+    card("heroMotion", 800, cy, 610 * z, 343.125 * z, ang, false);
     g.restore();
+
+    if (labelAlpha > 0.01) {
+      g.save();
+      g.globalAlpha = labelAlpha;
+      text("LIUKER / 全部作品 ↗", 800 - 305 * z, cy + 195 * z, 12, "#e7e5dd");
+      g.restore();
+    }
+
+    const headerAlpha = Q2(t, 20.4, 21.6);
+    if (headerAlpha > 0.005) {
+      const rise = (1 - headerAlpha) * 10;
+      g.save();
+      g.globalAlpha = headerAlpha;
+      header(true);
+      g.save();
+      g.translate(0, rise);
+      text("SELECTED WORK", 65, 176, 58, WHITE, 900);
+      text("不同的世界，同一种好奇心。", 1530, 168, 20, "#bbb", 400, "right");
+      g.restore();
+      footer("04 / SELECTED WORK", "原有作品素材 · 作品内容保持独立", true);
+      g.restore();
+    }
   }
 
   function about() {
