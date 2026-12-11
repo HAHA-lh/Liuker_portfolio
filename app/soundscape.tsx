@@ -13,7 +13,7 @@ import {
 
 const SOUND_STORAGE_KEY = "liuker-soundscape";
 const BGM_SRC = "/media/audio/darkroom-resonance-loop.m4a";
-const TARGET_BGM_VOLUME = 0.2; // Gentle classical darkroom ambiance (~20%)
+const TARGET_BGM_VOLUME = 0.075; // Whisper-quiet classical darkroom ambiance (~7.5%)
 
 type SoundscapeContextValue = {
   enabled: boolean;
@@ -43,9 +43,10 @@ class FilmProjectorSynth {
   private accumDistance = 0;
   private lastClickAt = 0;
 
-  private ensureContext(): AudioContext | null {
+  private ensureContext(allowCreate = true): AudioContext | null {
     if (typeof window === "undefined") return null;
     if (!this.ctx) {
+      if (!allowCreate) return null;
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -71,6 +72,11 @@ class FilmProjectorSynth {
       this.noiseBuffer = buf;
     }
     return this.ctx;
+  }
+
+  /** Unlock Web Audio context quietly on the first user gesture without emitting sound. */
+  unlock() {
+    this.ensureContext(true);
   }
 
   private ensureWhirLoop(ctx: AudioContext) {
@@ -119,7 +125,7 @@ class FilmProjectorSynth {
       hp.Q.setValueAtTime(3.6, now);
 
       const nGain = ctx.createGain();
-      const peak = 0.09 * clamped;
+      const peak = 0.068 * clamped;
       nGain.gain.setValueAtTime(0.0001, now);
       nGain.gain.linearRampToValueAtTime(peak, now + 0.0022);
       nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.017);
@@ -142,7 +148,7 @@ class FilmProjectorSynth {
 
     const oGain = ctx.createGain();
     oGain.gain.setValueAtTime(0.0001, now);
-    oGain.gain.linearRampToValueAtTime(0.055 * clamped, now + 0.002);
+    oGain.gain.linearRampToValueAtTime(0.048 * clamped, now + 0.002);
     oGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
 
     osc.connect(lp);
@@ -157,25 +163,25 @@ class FilmProjectorSynth {
     const absDelta = Math.abs(deltaSeconds);
     if (absDelta < 0.0004) return;
 
-    const ctx = this.ensureContext();
-    if (!ctx) return;
+    const ctx = this.ensureContext(true);
+    if (!ctx || ctx.state !== "running") return;
 
     this.accumDistance += absDelta;
-    // One 35mm frame notch every ~0.068s of cinema timeline travel
-    const FRAME_STEP = 0.068;
+    // One 35mm frame notch every ~0.075s of cinema timeline travel
+    const FRAME_STEP = 0.075;
     const nowMs = performance.now();
     // Cap at ~24fps (42ms min spacing) so rapid scrolls sound like an authentic cinema projector reel
     if (this.accumDistance >= FRAME_STEP && nowMs - this.lastClickAt >= 42) {
       this.accumDistance = this.accumDistance % FRAME_STEP;
       this.lastClickAt = nowMs;
-      const intensity = Math.min(1, 0.42 + Math.min(velocity, 12) * 0.055);
+      const intensity = Math.min(1, 0.4 + Math.min(velocity, 12) * 0.05);
       this.triggerSprocketClick(ctx, intensity);
     }
 
     // Layer 3: Subtle celluloid gate whir while reel is actively moving
     this.ensureWhirLoop(ctx);
     if (this.whirGain) {
-      const targetWhir = Math.min(0.018, Math.max(0.0001, velocity * 0.0018));
+      const targetWhir = Math.min(0.014, Math.max(0.0001, velocity * 0.0014));
       this.whirGain.gain.setTargetAtTime(targetWhir, ctx.currentTime, 0.035);
       if (this.whirTimer !== null) window.clearTimeout(this.whirTimer);
       this.whirTimer = window.setTimeout(() => {
@@ -219,6 +225,7 @@ export function SoundscapeProvider({ children }: { children: ReactNode }) {
   const synthRef = useRef<FilmProjectorSynth | null>(null);
   const fadeFrameRef = useRef<number>(0);
   const restoreTimerRef = useRef<number | null>(null);
+  const lastTimelineFoleyAtRef = useRef<number>(0);
 
   const getSynth = useCallback(() => {
     if (!synthRef.current) synthRef.current = new FilmProjectorSynth();
@@ -282,7 +289,6 @@ export function SoundscapeProvider({ children }: { children: ReactNode }) {
       if (audioRef.current && !audioRef.current.paused) {
         fadeVolume(0, 420, true);
       }
-      synthRef.current?.silence();
       return;
     }
 
@@ -329,8 +335,6 @@ export function SoundscapeProvider({ children }: { children: ReactNode }) {
       }
       if (next) {
         getSynth().playLatch();
-      } else {
-        synthRef.current?.silence();
       }
       syncBgmPlayback();
     },
@@ -341,11 +345,14 @@ export function SoundscapeProvider({ children }: { children: ReactNode }) {
     setEnabled(!enabledRef.current);
   }, [setEnabled]);
 
+  // 35mm film projector scroll foley stays always active across the site (even when classical BGM is toggled off),
+  // pausing cleanly only when audible video is playing or the tab is hidden.
   const notifyFilmAdvance = useCallback(
     (deltaSeconds: number, velocity: number) => {
-      if (!enabledRef.current) return;
       if (duckKeysRef.current.size > 0 || playingAudibleVideosRef.current.size > 0) return;
       if (typeof document !== "undefined" && document.hidden) return;
+      if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      lastTimelineFoleyAtRef.current = performance.now();
       getSynth().advance(deltaSeconds, velocity);
     },
     [getSynth],
@@ -412,7 +419,50 @@ export function SoundscapeProvider({ children }: { children: ReactNode }) {
     };
   }, [syncBgmPlayback]);
 
-  // If user previously enabled sound in a prior session, gently unlock on first pointer/key gesture
+  // Always-on 35mm scroll foley: unlock AudioContext silently on first gesture and drive foley on subpage scrolls too.
+  useEffect(() => {
+    const unlockFoley = () => {
+      getSynth().unlock();
+    };
+
+    let lastY = window.scrollY;
+    let lastScrollAt = performance.now();
+    const onGlobalScroll = () => {
+      const now = performance.now();
+      const nextY = window.scrollY;
+      const dy = Math.abs(nextY - lastY);
+      const dt = Math.max(0.016, (now - lastScrollAt) / 1000);
+      lastY = nextY;
+      lastScrollAt = now;
+
+      // Avoid double-triggering when the homepage 38s cinema timeline already fed foley
+      if (now - lastTimelineFoleyAtRef.current < 90) return;
+      if (dy < 1) return;
+      if (duckKeysRef.current.size > 0 || playingAudibleVideosRef.current.size > 0) return;
+      if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      // Map ~56px of vertical subpage scroll to one 35mm film frame notch (0.075s equivalent)
+      const equivalentDelta = (dy / 56) * 0.075;
+      const equivalentVelocity = Math.min(12, equivalentDelta / dt);
+      getSynth().advance(equivalentDelta, equivalentVelocity);
+    };
+
+    window.addEventListener("pointerdown", unlockFoley, { capture: true, passive: true });
+    window.addEventListener("keydown", unlockFoley, { capture: true, passive: true });
+    window.addEventListener("touchstart", unlockFoley, { capture: true, passive: true });
+    window.addEventListener("wheel", unlockFoley, { capture: true, passive: true });
+    window.addEventListener("scroll", onGlobalScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", unlockFoley, true);
+      window.removeEventListener("keydown", unlockFoley, true);
+      window.removeEventListener("touchstart", unlockFoley, true);
+      window.removeEventListener("wheel", unlockFoley, true);
+      window.removeEventListener("scroll", onGlobalScroll);
+    };
+  }, [getSynth]);
+
+  // If user previously enabled background score in a prior session, gently unlock on first pointer/key gesture
   useEffect(() => {
     let remembered = false;
     try {

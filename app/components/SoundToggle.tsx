@@ -16,19 +16,19 @@ export function SoundToggle({
 
   const label = enabled
     ? zh
-      ? "音效 开"
-      : "SOUND ON"
+      ? "音乐 开"
+      : "SCORE ON"
     : zh
-      ? "音效"
-      : "SOUND";
+      ? "音乐"
+      : "SCORE";
 
   const ariaLabel = enabled
     ? zh
-      ? "关闭放映机音效与古典背景乐"
-      : "Mute projector sound and classical background score"
+      ? "关闭轻声古典背景乐（保留 35mm 滚动走片音效）"
+      : "Mute classical background score (keeps 35mm projector scroll foley active)"
     : zh
-      ? "开启放映机音效与轻声古典背景乐"
-      : "Enable 35mm projector sound and classical background score";
+      ? "开启轻声古典背景乐（35mm 滚动走片音效已默认开启）"
+      : "Enable quiet classical background score (35mm projector scroll foley is always active)";
 
   return (
     <button
