@@ -9,6 +9,7 @@ import { useLanguage } from "../language";
 import { playExclusivePreview, releaseExclusivePreview } from "../media-runtime";
 import { RollText } from "./RollText";
 import { ScrollReveal } from "./ScrollReveal";
+import { SoundToggle } from "./SoundToggle";
 
 export const SCREENING_INDEX_ITEMS = [
   { index: "01", slug: "afterglow", asset: "ballantines", zh: "百龄坛", en: "BALLANTINE'S", duration: "0:31" },
@@ -182,6 +183,7 @@ export function HomeStaticFallback({
         </nav>
 
         <div className="cs-topbar-right">
+          <SoundToggle variant="hero" />
           <button
             type="button"
             className="cs-lang-btn roll-trigger"

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLanguage } from "../language";
 import { ThemeToggle } from "../theme";
 import { RollText } from "./RollText";
+import { SoundToggle } from "./SoundToggle";
 import "./site-header.css";
 
 type ActiveNav = "work" | "contact" | "none";
@@ -38,6 +39,7 @@ export function SiteHeader({
         </nav>
 
         <div className="site-nav-actions">
+          <SoundToggle variant="header" />
           <button
             type="button"
             className="site-nav-lang roll-trigger"

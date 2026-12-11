@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./base.css";
 import { LanguageProvider } from "./language";
+import { SoundscapeProvider } from "./soundscape";
 import { ThemeProvider } from "./theme";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,7 +45,7 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <LanguageProvider>
-            {children}
+            <SoundscapeProvider>{children}</SoundscapeProvider>
           </LanguageProvider>
         </ThemeProvider>
       </body>

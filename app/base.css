@@ -284,3 +284,117 @@ a:focus-visible {
     display: none;
   }
 }
+
+/* =========================================================
+   QUIET CINEMA SOUNDSCAPE TOGGLE (3-BAR MINIMAL WAVE)
+   ========================================================= */
+@keyframes sound-bar-breathe {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48em;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 140ms var(--ease-cinema);
+}
+
+.sound-toggle:active {
+  transform: scale(0.96);
+}
+
+.sound-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 11px;
+}
+
+.sound-bars i {
+  display: block;
+  width: 1.5px;
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: center;
+  transform: scaleY(0.28);
+  opacity: 0.65;
+  transition: background-color 180ms ease, opacity 180ms ease, transform 220ms ease;
+}
+
+.sound-toggle.is-on .sound-bars i {
+  background: var(--brand-red);
+  opacity: 1;
+  animation: sound-bar-breathe 1.35s ease-in-out infinite;
+}
+
+.sound-toggle.is-on .sound-bars i:nth-child(2) {
+  animation-delay: -0.45s;
+}
+
+.sound-toggle.is-on .sound-bars i:nth-child(3) {
+  animation-delay: -0.9s;
+}
+
+.sound-toggle[data-sound-state="ducked"] .sound-bars i {
+  animation-play-state: paused;
+  transform: scaleY(0.35);
+  opacity: 0.55;
+}
+
+.sound-toggle--header {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.42rem 0.78rem;
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sound-toggle--header:hover,
+.sound-toggle--header.is-on {
+  border-color: color-mix(in srgb, var(--brand-red) 58%, var(--line));
+  color: var(--mist);
+}
+
+.sound-toggle--hero {
+  padding: 0.3cqw 0.25cqw;
+  color: #8a8d91;
+}
+
+.sound-toggle--hero:hover,
+.sound-toggle--hero.is-on {
+  color: #f4f2ed;
+}
+
+.sound-toggle--footnote {
+  min-height: 26px;
+  padding: 2px 0;
+}
+
+.sound-toggle--footnote.is-on {
+  color: var(--brand-red) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-toggle.is-on .sound-bars i {
+    animation: none;
+    transform: scaleY(0.75);
+  }
+}

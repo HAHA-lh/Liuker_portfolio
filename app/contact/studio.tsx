@@ -7,6 +7,7 @@ import { useLanguage } from "../language";
 import { FooterBrushWord } from "../components/FooterBrushWord";
 import { RollText } from "../components/RollText";
 import { ScrollReveal } from "../components/ScrollReveal";
+import { SoundToggle } from "../components/SoundToggle";
 
 const services = [
   ["品牌影片", "Brand film"], ["商业广告", "Commercial"], ["AIGC / CGI", "AIGC / CGI"],
@@ -48,6 +49,7 @@ export default function ContactStudio() {
       <span>INDEPENDENT CREATIVE / OPEN CONVERSATIONS</span>
       <div>
         <Link href="/work" className="roll-trigger"><RollText>{words("作品", "Work")}</RollText></Link>
+        <SoundToggle variant="footnote" />
         <button type="button" className="roll-trigger" onClick={() => setLanguage(zh ? "en" : "zh")} aria-label={zh ? "Switch to English" : "切换中文"}>
           <RollText>{zh ? "EN" : "中文"}</RollText>
         </button>

@@ -9,9 +9,11 @@ import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { HomeStaticFallback, SCREENING_INDEX_ITEMS } from "./components/HomeStaticFallback";
 import { RollText } from "./components/RollText";
+import { SoundToggle } from "./components/SoundToggle";
 import { MEDIA_PRIORITY, SHOWREEL_VIDEO_SRC, unlockMediaPriority } from "./hero-media";
 import { useLanguage } from "./language";
 import { mediaUrl } from "./media-delivery";
+import { useSoundscape } from "./soundscape";
 import "./motion-home.css";
 
 const ShowreelDialog = lazy(() => import("./components/ShowreelDialog").then((m) => ({ default: m.ShowreelDialog })));
@@ -103,6 +105,7 @@ function sameSlice(a: TimelineSlice, b: TimelineSlice) {
 
 export function MotionHome() {
   const { language, setLanguage } = useLanguage();
+  const { notifyFilmAdvance, setMediaDuck } = useSoundscape();
   const zh = language === "zh";
   const english = !zh;
 
@@ -183,6 +186,11 @@ export function MotionHome() {
     pauseRef.current = paused || showreel;
     scene.current?.setPaused(pauseRef.current);
   }, [paused, showreel]);
+
+  useEffect(() => {
+    setMediaDuck("home-showreel", showreel);
+    return () => setMediaDuck("home-showreel", false);
+  }, [setMediaDuck, showreel]);
 
   useEffect(() => () => {
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
@@ -303,7 +311,10 @@ export function MotionHome() {
 
       // Frame-rate-independent exponential damping smooths discrete mouse-wheel notches into cinema motion.
       const ease = 1 - Math.exp(-dt * 15);
-      applyTimeline(timeRef.current + diff * ease);
+      const stepDelta = diff * ease;
+      const nextTime = timeRef.current + stepDelta;
+      applyTimeline(nextTime);
+      notifyFilmAdvance(stepDelta, Math.abs(stepDelta) / dt);
       frame = requestAnimationFrame(tick);
     };
 
@@ -340,7 +351,7 @@ export function MotionHome() {
       removeEventListener("resize", snap);
       removeEventListener("hashchange", restoreHash);
     };
-  }, [enhanced, goTo]);
+  }, [enhanced, goTo, notifyFilmAdvance]);
 
   useEffect(() => {
     if (!showreel) return;
@@ -475,6 +486,7 @@ export function MotionHome() {
                 </nav>
 
                 <div className="sr-topbar-right">
+                  <SoundToggle variant="hero" />
                   <button
                     type="button"
                     className="sr-lang-btn roll-trigger"
@@ -677,6 +689,7 @@ export function MotionHome() {
                 <button type="button" onClick={() => setShowreel(true)}>
                   {english ? "Showreel ↗" : "播放作品集 ↗"}
                 </button>
+                <SoundToggle variant="footnote" />
                 <button type="button" onClick={() => { setLanguage(english ? "zh" : "en"); setNotice(""); }} aria-label={english ? "切换中文" : "Switch to English"}>
                   {english ? "中文" : "EN"}
                 </button>

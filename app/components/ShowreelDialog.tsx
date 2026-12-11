@@ -4,17 +4,24 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MEDIA_PRIORITY, selectShowreelVideoSource, unlockMediaPriority } from "../hero-media";
 import { useLanguage } from "../language";
+import { useSoundscape } from "../soundscape";
 import { preparedVideoSource } from "../video-preload";
 import "./showreel-dialog.css";
 
 export function ShowreelDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { language } = useLanguage();
+  const { setMediaDuck } = useSoundscape();
   const zh = language === "zh";
   const closeRef = useRef<HTMLButtonElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoSource] = useState(() => selectShowreelVideoSource());
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setMediaDuck("showreel-dialog", open);
+    return () => setMediaDuck("showreel-dialog", false);
+  }, [open, setMediaDuck]);
 
   useEffect(() => {
     if (!open) return;

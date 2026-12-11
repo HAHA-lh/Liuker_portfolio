@@ -60,6 +60,10 @@ test("homepage preserves 38s motion timeline with Concept 01 screening room hero
   assert.match(baseCss, /\.scroll-reveal/);
   assert.ok(fs.existsSync(path.join(root, "app/components/RollText.tsx")));
   assert.ok(fs.existsSync(path.join(root, "app/components/ScrollReveal.tsx")));
+  assert.ok(fs.existsSync(path.join(root, "app/soundscape.tsx")));
+  assert.ok(fs.existsSync(path.join(root, "app/components/SoundToggle.tsx")));
+  assert.ok(fs.existsSync(path.join(root, "public/media/audio/darkroom-resonance-loop.m4a")));
+  assert.match(read("app/layout.tsx"), /SoundscapeProvider/);
   assert.match(read("app/work/work-index.tsx"), /editorial-closing-card/);
   assert.match(read("app/work/[slug]/work-detail.tsx"), /editorial-closing-card/);
 

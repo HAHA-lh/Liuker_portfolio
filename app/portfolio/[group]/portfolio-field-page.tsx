@@ -8,6 +8,7 @@ import { ScrollReveal } from "../../components/ScrollReveal";
 import { SiteHeader } from "../../components/SiteHeader";
 import { isImageProject, projects, siteContent, t, type Project } from "../../content";
 import { useLanguage } from "../../language";
+import { useSoundscape } from "../../soundscape";
 import {
   getPortfolioGroup,
   getProjectsForPortfolioGroup,
@@ -24,8 +25,15 @@ function PortfolioPreviewModal({
   onClose: () => void;
 }) {
   const { language } = useLanguage();
+  const { setMediaDuck } = useSoundscape();
   const zh = language === "zh";
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const activeVideo = Boolean(project && !isImageProject(project));
+    setMediaDuck("portfolio-preview-modal", activeVideo);
+    return () => setMediaDuck("portfolio-preview-modal", false);
+  }, [project, setMediaDuck]);
 
   useEffect(() => {
     if (!project) return;
