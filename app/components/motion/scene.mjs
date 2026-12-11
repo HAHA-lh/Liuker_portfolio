@@ -635,7 +635,7 @@ export function createMotionScene(canvas, options = {}) {
     if (a > 0.005) {
       g.save();
       g.globalAlpha = a;
-      text("从想法", 70, 292, 73, BLACK, 700);
+      text("从想法", 70, 292, 73, "#8b8f94", 700);
       text("到每一帧。", 70, 385, 73, BLACK, 700);
       text("CREATIVE / FROM START TO FINISH", 73, 445, 14, "#777", 500);
       [
@@ -799,8 +799,13 @@ export function createMotionScene(canvas, options = {}) {
     rect(0, 0, W, H, WHITE);
     header();
     text("THE PERSON", 65, 270, 116, BLACK, 900);
-    text("BEHIND", 65, 390, 116, BLACK, 900);
-    text("THE FRAME.", 65, 510, 116, BLACK, 900);
+    text("BEHIND", 65, 390, 116, "#8c9095", 900);
+    text("THE FRAME", 65, 510, 116, BLACK, 900);
+    g.save();
+    g.font = `900 116px ${SANS_FONT}`;
+    const frameW = g.measureText("THE FRAME").width;
+    g.restore();
+    text(".", 65 + frameW + 2, 510, 116, RED, 900);
     text("用视觉讲述真实的故事，", 72, 623, 27, BLACK);
     text("连接品牌、人与更大的世界。", 72, 667, 27, BLACK);
     text("FILMMAKER / CREATIVE DIRECTOR", 72, 742, 15, "#666", 500);
@@ -874,8 +879,13 @@ export function createMotionScene(canvas, options = {}) {
     g.clip();
     g.translate(0, y);
     rect(0, 0, W, H, BLACK);
-    text("LET’S MAKE", 65, 360, 136, WHITE, 900);
-    text("THE NEXT FRAME.", 65, 511, 136, WHITE, 900);
+    text("LET’S MAKE", 65, 360, 136, "#7b7f86", 900);
+    text("THE NEXT FRAME", 65, 511, 136, WHITE, 900);
+    g.save();
+    g.font = `900 136px ${SANS_FONT}`;
+    const nextFrameW = g.measureText("THE NEXT FRAME").width;
+    g.restore();
+    text(".", 65 + nextFrameW + 2, 511, 136, RED, 900);
     text("下一个值得被看见的画面，从这里开始。", 73, 604, 26, "#bbb");
     const enterPressed = pressedHotspot === "contact-enter";
     const enterHovered = hoveredHotspot === "contact-enter";

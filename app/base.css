@@ -165,3 +165,122 @@ a:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
+
+/* =========================================================
+   SHARED EDITORIAL MOTION & TYPOGRAPHY PRIMITIVES
+   ========================================================= */
+.roll-label {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: middle;
+  line-height: 1.25;
+}
+
+.roll-layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  transition: transform 320ms var(--ease-cinema);
+  will-change: transform;
+}
+
+.roll-layer.is-clone {
+  transform: translateY(112%);
+}
+
+.roll-trigger:hover .roll-layer.is-primary,
+.roll-trigger:focus-visible .roll-layer.is-primary {
+  transform: translateY(-112%);
+}
+
+.roll-trigger:hover .roll-layer.is-clone,
+.roll-trigger:focus-visible .roll-layer.is-clone {
+  transform: translateY(0);
+}
+
+/* 5px Brand Cinema Diode Indicator (unified with hero REC indicator) */
+.cinema-diode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.58rem;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cinema-diode::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brand-red);
+  flex: none;
+}
+
+.duo-muted {
+  color: var(--text-muted);
+}
+
+/* Compact flat architectural metadata pills */
+.meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.meta-pill.is-accent {
+  border-color: color-mix(in srgb, var(--brand-red) 45%, transparent);
+  color: var(--mist);
+}
+
+/* Native IntersectionObserver scroll reveal */
+.scroll-reveal[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.scroll-reveal[data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 620ms var(--ease-cinema) var(--reveal-delay, 0ms),
+    transform 680ms var(--ease-cinema) var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll-layer,
+  .scroll-reveal[data-reveal="pending"],
+  .scroll-reveal[data-reveal="visible"] {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .roll-layer.is-clone {
+    display: none;
+  }
+}

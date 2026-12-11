@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { RollText } from "../../components/RollText";
+import { ScrollReveal } from "../../components/ScrollReveal";
 import { SiteHeader } from "../../components/SiteHeader";
 import { isImageProject, projects, siteContent, t, type Project } from "../../content";
 import { useLanguage } from "../../language";
@@ -78,9 +80,11 @@ function PortfolioPreviewModal({
               {t(project.title, language)}
             </h2>
           </div>
-          <Link className="pf-modal-cta" href={`/work/${project.slug}`}>
-            {zh ? "查看完整案例" : "View case study"}
-            <ArrowUpRight size={16} />
+          <Link className="pf-modal-cta roll-trigger" href={`/work/${project.slug}`}>
+            <RollText>
+              {zh ? "查看完整案例" : "View case study"}
+              <ArrowUpRight size={16} />
+            </RollText>
           </Link>
         </div>
       </div>
@@ -117,7 +121,7 @@ export function PortfolioFieldPage({ groupId }: { groupId: PortfolioGroupId }) {
 
         <div className="pf-lead">
           <div>
-            <p className="editorial-overline">
+            <p className="cinema-diode">
               {zh ? "作品方向" : "Discipline"} · {group.index}
             </p>
             <h1>{t(group.title, language)}</h1>
@@ -135,62 +139,72 @@ export function PortfolioFieldPage({ groupId }: { groupId: PortfolioGroupId }) {
             <Link
               key={item.id}
               href={`/portfolio/${item.id}`}
-              className={item.id === group.id ? "is-active" : ""}
+              className={`roll-trigger${item.id === group.id ? " is-active" : ""}`}
               aria-current={item.id === group.id ? "page" : undefined}
             >
               <span>{item.index}</span>
-              {t(item.title, language)}
+              <RollText>{t(item.title, language)}</RollText>
             </Link>
           ))}
         </nav>
 
-        <div className="pf-grid">
-          {groupProjects.map((project, index) => {
-            const imageOnly = isImageProject(project);
-            return (
-              <article className="pf-card" key={project.slug}>
-                <div className="pf-media" style={{ background: project.visual }}>
-                  {project.poster ? (
-                    <img src={project.poster} alt={t(project.title, language)} loading="lazy" decoding="async" />
-                  ) : null}
-                  <div className="pf-card-actions">
-                    <button
-                      type="button"
-                      className="pf-preview-btn"
-                      onClick={() => setActiveProject(project)}
-                      aria-label={`${imageOnly ? (zh ? "查看大图" : "View image") : (zh ? "快速播放" : "Quick play")}: ${t(project.title, language)}`}
-                    >
-                      {imageOnly ? <ArrowUpRight size={14} /> : <Play size={14} fill="currentColor" />}
-                      {imageOnly ? (zh ? "查看大图" : "Preview") : (zh ? "播放" : "Play")}
-                    </button>
-                    <Link
-                      className="pf-detail-btn"
-                      href={`/work/${project.slug}`}
-                      aria-label={`${zh ? "案例详情" : "Case study"}: ${t(project.title, language)}`}
-                    >
-                      {zh ? "详情" : "Details"} <ArrowUpRight size={14} />
-                    </Link>
+        <ScrollReveal>
+          <div className="pf-grid">
+            {groupProjects.map((project, index) => {
+              const imageOnly = isImageProject(project);
+              return (
+                <article className="pf-card" key={project.slug}>
+                  <div className="pf-media" style={{ background: project.visual }}>
+                    {project.poster ? (
+                      <img src={project.poster} alt={t(project.title, language)} loading="lazy" decoding="async" />
+                    ) : null}
+                    <div className="pf-card-actions">
+                      <button
+                        type="button"
+                        className="pf-preview-btn roll-trigger"
+                        onClick={() => setActiveProject(project)}
+                        aria-label={`${imageOnly ? (zh ? "查看大图" : "View image") : (zh ? "快速播放" : "Quick play")}: ${t(project.title, language)}`}
+                      >
+                        <RollText>
+                          {imageOnly ? <ArrowUpRight size={14} /> : <Play size={14} fill="currentColor" />}
+                          {imageOnly ? (zh ? "查看大图" : "Preview") : (zh ? "播放" : "Play")}
+                        </RollText>
+                      </button>
+                      <Link
+                        className="pf-detail-btn roll-trigger"
+                        href={`/work/${project.slug}`}
+                        aria-label={`${zh ? "案例详情" : "Case study"}: ${t(project.title, language)}`}
+                      >
+                        <RollText>
+                          {zh ? "详情" : "Details"} <ArrowUpRight size={14} />
+                        </RollText>
+                      </Link>
+                    </div>
                   </div>
-                </div>
-                <div className="pf-card-meta">
-                  <h2>
-                    <Link href={`/work/${project.slug}`}>{t(project.title, language)}</Link>
-                  </h2>
-                  <span className="pf-card-sub">{String(index + 1).padStart(2, "0")}</span>
-                </div>
-                <p className="pf-card-sub">
-                  {t(project.category, language)} · {project.year}{imageOnly ? (zh ? " · 平面设定" : " · Artwork") : project.duration ? ` · ${project.duration}` : ""}
-                </p>
-              </article>
-            );
-          })}
-        </div>
+                  <div className="pf-card-meta">
+                    <h2>
+                      <Link href={`/work/${project.slug}`}>{t(project.title, language)}</Link>
+                    </h2>
+                    <span className="pf-card-sub">{String(index + 1).padStart(2, "0")}</span>
+                  </div>
+                  <div className="meta-pills">
+                    {project.year ? <span className="meta-pill">{project.year}</span> : null}
+                    <span className="meta-pill">
+                      {imageOnly ? (zh ? "平面设定" : "ARTWORK") : (project.duration || "HD FILM")}
+                    </span>
+                    <span className="meta-pill is-accent">{t(project.category, language)}</span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </ScrollReveal>
       </section>
 
       <footer className="pf-footer">
-        <Link href="/work">
+        <Link href="/work" className="roll-trigger">
           <ArrowLeft size={16} />
-          {zh ? "返回全部作品" : "Back to all work"}
+          <RollText>{zh ? "返回全部作品" : "Back to all work"}</RollText>
         </Link>
         <span>© {new Date().getFullYear()} {siteContent.name}</span>
       </footer>

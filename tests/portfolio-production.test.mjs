@@ -54,6 +54,15 @@ test("homepage preserves 38s motion timeline with Concept 01 screening room hero
   const contactCss = read("app/contact/contact.css");
   assert.doesNotMatch(contactCss, /#ff244e|#e0173e|#b40c30|#9c1531/i);
 
+  const baseCss = read("app/base.css");
+  assert.match(baseCss, /\.roll-label/);
+  assert.match(baseCss, /\.cinema-diode/);
+  assert.match(baseCss, /\.scroll-reveal/);
+  assert.ok(fs.existsSync(path.join(root, "app/components/RollText.tsx")));
+  assert.ok(fs.existsSync(path.join(root, "app/components/ScrollReveal.tsx")));
+  assert.match(read("app/work/work-index.tsx"), /editorial-closing-card/);
+  assert.match(read("app/work/[slug]/work-detail.tsx"), /editorial-closing-card/);
+
   const workCardsBlock = motionHome.match(/const workCards\s*=\s*\[([\s\S]*?)\];/)?.[1] ?? "";
   const workCardHrefs = [...workCardsBlock.matchAll(/href:\s*"(\/work[^"]*)"/g)].map((m) => m[1]);
   assert.equal(workCardHrefs.length, 9);

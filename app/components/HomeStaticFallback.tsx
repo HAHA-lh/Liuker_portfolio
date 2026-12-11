@@ -7,6 +7,8 @@ import { projects, siteContent, t, type Project } from "../content";
 import { SHOWREEL_VIDEO_SRC } from "../hero-media";
 import { useLanguage } from "../language";
 import { playExclusivePreview, releaseExclusivePreview } from "../media-runtime";
+import { RollText } from "./RollText";
+import { ScrollReveal } from "./ScrollReveal";
 
 export const SCREENING_INDEX_ITEMS = [
   { index: "01", slug: "afterglow", asset: "ballantines", zh: "百龄坛", en: "BALLANTINE'S", duration: "0:31" },
@@ -172,25 +174,27 @@ export function HomeStaticFallback({
         </Link>
 
         <nav className="cs-nav" aria-label={zh ? "主导航" : "Main navigation"}>
-          <Link href="/work">{zh ? "作品" : "WORK"}</Link>
-          <a href="#about">{zh ? "关于" : "STUDIO"}</a>
-          <button type="button" onClick={onOpenShowreel} aria-haspopup="dialog">
-            {zh ? "作品集" : "REEL"}
+          <Link href="/work" className="roll-trigger"><RollText>{zh ? "作品" : "WORK"}</RollText></Link>
+          <a href="#about" className="roll-trigger"><RollText>{zh ? "关于" : "STUDIO"}</RollText></a>
+          <button type="button" className="roll-trigger" onClick={onOpenShowreel} aria-haspopup="dialog">
+            <RollText>{zh ? "作品集" : "REEL"}</RollText>
           </button>
         </nav>
 
         <div className="cs-topbar-right">
           <button
             type="button"
-            className="cs-lang-btn"
+            className="cs-lang-btn roll-trigger"
             onClick={() => setLanguage(zh ? "en" : "zh")}
             aria-label={zh ? "Switch to English" : "切换中文"}
           >
-            {zh ? "EN" : "中文"}
+            <RollText>{zh ? "EN" : "中文"}</RollText>
           </button>
-          <Link href="/contact" className="cs-contact-pill">
-            {zh ? "联系合作" : "LET’S TALK"}
-            <ArrowUpRight size={13} aria-hidden="true" />
+          <Link href="/contact" className="cs-contact-pill roll-trigger">
+            <RollText>
+              {zh ? "联系合作" : "LET’S TALK"}
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </RollText>
           </Link>
         </div>
       </header>
@@ -198,7 +202,7 @@ export function HomeStaticFallback({
       <section className="cs-static-screening" aria-label={zh ? "瑞士影院暗室首屏" : "Digital screening room"}>
         <div className="cs-static-screening-grid">
           <div className="cs-static-screening-copy">
-            <p className="cs-screening-eyebrow">
+            <p className="cs-screening-eyebrow cinema-diode">
               {zh ? "独立视觉创作者" : "INDEPENDENT VISUAL CREATOR"}
             </p>
             <h1 className="cs-screening-title">
@@ -263,149 +267,204 @@ export function HomeStaticFallback({
       </section>
 
       <section className="cs-section" id="project-field" aria-labelledby="selected-work-heading">
-        <div className="cs-sec-head">
-          <div>
-            <p className="cs-eyebrow"><strong>02</strong> / {zh ? "精选作品" : "SELECTED WORK"}</p>
-            <h2 id="selected-work-heading">{zh ? "不同的世界，同一种好奇心。" : "Selected Frames."}</h2>
+        <ScrollReveal>
+          <div className="cs-sec-head">
+            <div>
+              <p className="cs-eyebrow cinema-diode"><strong>02</strong> / {zh ? "精选作品" : "SELECTED WORK"}</p>
+              <h2 id="selected-work-heading">
+                {zh ? (
+                  <>
+                    不同的世界，<span className="duo-muted">同一种好奇心。</span>
+                  </>
+                ) : (
+                  <>
+                    Different worlds, <span className="duo-muted">one curiosity.</span>
+                  </>
+                )}
+              </h2>
+            </div>
+            <Link href="/work" className="cs-outline-cta roll-trigger">
+              <RollText>
+                {zh ? `浏览全部 ${projects.length} 件作品` : `View all ${projects.length} works`}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </RollText>
+            </Link>
           </div>
-          <Link href="/work" className="cs-outline-cta">
-            {zh ? `浏览全部 ${projects.length} 件作品` : `View all ${projects.length} works`}
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
+        </ScrollReveal>
 
-        <div className="cs-work-grid">
-          {SELECTED_GALLERY_ITEMS.map(({ project, cover }, index) => (
-            <SelectedWorkCard key={project.slug} project={project} cover={cover} index={index} zh={zh} />
-          ))}
-        </div>
+        <ScrollReveal delay={70}>
+          <div className="cs-work-grid">
+            {SELECTED_GALLERY_ITEMS.map(({ project, cover }, index) => (
+              <SelectedWorkCard key={project.slug} project={project} cover={cover} index={index} zh={zh} />
+            ))}
+          </div>
+        </ScrollReveal>
 
         <div className="cs-work-foot">
-          <Link href="/work" className="cs-outline-cta">
-            {zh ? "进入完整作品索引" : "Explore full archive"}
-            <ArrowUpRight size={14} aria-hidden="true" />
+          <Link href="/work" className="cs-outline-cta roll-trigger">
+            <RollText>
+              {zh ? "进入完整作品索引" : "Explore full archive"}
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </RollText>
           </Link>
         </div>
       </section>
 
       <section className="cs-section" id="services" aria-labelledby="services-heading">
-        <div className="cs-sec-head">
-          <div>
-            <p className="cs-eyebrow"><strong>03</strong> / {zh ? "创作方向" : "DISCIPLINES"}</p>
-            <h2 id="services-heading">{zh ? "从想法到每一帧。" : "From idea to final frame."}</h2>
+        <ScrollReveal>
+          <div className="cs-sec-head">
+            <div>
+              <p className="cs-eyebrow cinema-diode"><strong>03</strong> / {zh ? "创作方向" : "DISCIPLINES"}</p>
+              <h2 id="services-heading">
+                {zh ? (
+                  <>
+                    <span className="duo-muted">从想法</span>到每一帧。
+                  </>
+                ) : (
+                  <>
+                    <span className="duo-muted">From idea</span> to final frame.
+                  </>
+                )}
+              </h2>
+            </div>
+            <p className="cs-sec-note">
+              {zh
+                ? "围绕品牌目标与视觉辨识度，兼顾传统商业影视工业标准与新一代 AI / CGI 制作管线。"
+                : "Combining commercial film craft with next-generation AI / CGI pipelines from treatment to delivery."}
+            </p>
           </div>
-          <p className="cs-sec-note">
-            {zh
-              ? "围绕品牌目标与视觉辨识度，兼顾传统商业影视工业标准与新一代 AI / CGI 制作管线。"
-              : "Combining commercial film craft with next-generation AI / CGI pipelines from treatment to delivery."}
-          </p>
-        </div>
+        </ScrollReveal>
 
-        <div className="cs-discipline-list">
-          {DISCIPLINES.map((item) => (
-            <Link key={item.index} href={item.href} prefetch={false} className="cs-discipline-row">
-              <span className="cs-discipline-idx">{item.index}</span>
-              <h3>{zh ? item.zh : item.en}</h3>
-              <p>{zh ? item.noteZh : item.noteEn}</p>
-              <span className="cs-discipline-arrow" aria-hidden="true">↗</span>
-            </Link>
-          ))}
-        </div>
+        <ScrollReveal delay={70}>
+          <div className="cs-discipline-list">
+            {DISCIPLINES.map((item) => (
+              <Link key={item.index} href={item.href} prefetch={false} className="cs-discipline-row">
+                <span className="cs-discipline-idx">{item.index}</span>
+                <h3>{zh ? item.zh : item.en}</h3>
+                <p>{zh ? item.noteZh : item.noteEn}</p>
+                <span className="cs-discipline-arrow" aria-hidden="true">↗</span>
+              </Link>
+            ))}
+          </div>
+        </ScrollReveal>
       </section>
 
       <section className="cs-section" id="about" aria-labelledby="about-heading">
-        <div className="cs-about-grid">
-          <div>
-            <p className="cs-eyebrow"><strong>04</strong> / {zh ? "关于创作者" : "THE CREATOR"}</p>
-            <h2 id="about-heading" className="cs-about-statement">
-              {zh
-                ? "用视觉讲述真实且有张力的故事，连接品牌、角色与更大的世界。"
-                : "Crafting moving images that connect brands, characters and imagined worlds."}
-            </h2>
-            <p className="cs-about-sub">{t(siteContent.about, language)}</p>
+        <ScrollReveal>
+          <div className="cs-about-grid">
+            <div>
+              <p className="cs-eyebrow cinema-diode"><strong>04</strong> / {zh ? "关于创作者" : "THE CREATOR"}</p>
+              <h2 id="about-heading" className="cs-about-statement">
+                {zh ? (
+                  <>
+                    用视觉讲述真实且有张力的故事，
+                    <span className="duo-muted">连接品牌、角色与更大的世界。</span>
+                  </>
+                ) : (
+                  <>
+                    Crafting moving images that connect{" "}
+                    <span className="duo-muted">brands, characters and imagined worlds.</span>
+                  </>
+                )}
+              </h2>
+              <p className="cs-about-sub">{t(siteContent.about, language)}</p>
 
-            <div className="cs-clients">
-              <p className="cs-clients-label">{zh ? "服务与合作过的代表品牌" : "SELECTED CLIENTS & BRANDS"}</p>
-              <div className="cs-clients-list">
-                {CLIENTS.map((brand) => (
-                  <span key={brand}>{brand}</span>
+              <div className="cs-clients">
+                <p className="cs-clients-label">{zh ? "服务与合作过的代表品牌" : "SELECTED CLIENTS & BRANDS"}</p>
+                <div className="cs-clients-list">
+                  {CLIENTS.map((brand) => (
+                    <span key={brand}>{brand}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="cs-exp-list" id="experience">
+                {siteContent.experience.map((item) => (
+                  <article className="cs-exp-item" key={item.year}>
+                    <span className="cs-exp-year">{item.year}</span>
+                    <div>
+                      <h4>{t(item.title, language)}</h4>
+                      <p>{t(item.note, language)}</p>
+                    </div>
+                  </article>
                 ))}
               </div>
             </div>
 
-            <div className="cs-exp-list" id="experience">
-              {siteContent.experience.map((item) => (
-                <article className="cs-exp-item" key={item.year}>
-                  <span className="cs-exp-year">{item.year}</span>
-                  <div>
-                    <h4>{t(item.title, language)}</h4>
-                    <p>{t(item.note, language)}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <figure className="cs-portrait">
+              <img
+                src="/motion/assets/avatar.webp"
+                alt={zh ? "LIUKER 创作者肖像" : "LIUKER creator portrait"}
+                width={720}
+                height={900}
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                <span>LIUKER</span>
+                <span>ALWAYS CURIOUS.</span>
+              </figcaption>
+            </figure>
           </div>
-
-          <figure className="cs-portrait">
-            <img
-              src="/motion/assets/avatar.webp"
-              alt={zh ? "LIUKER 创作者肖像" : "LIUKER creator portrait"}
-              width={720}
-              height={900}
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption>
-              <span>LIUKER</span>
-              <span>ALWAYS CURIOUS.</span>
-            </figcaption>
-          </figure>
-        </div>
+        </ScrollReveal>
       </section>
 
       <footer className="cs-contact-band" id="contact" aria-labelledby="contact-heading">
-        <p className="cs-eyebrow"><strong>05</strong> / {zh ? "联系合作" : "START SOMETHING"}</p>
-        <h2 id="contact-heading" className="cs-contact-title">
-          LET&apos;S MAKE<br />
-          THE NEXT <span>FRAME.</span>
-        </h2>
+        <ScrollReveal>
+          <div className="cs-contact-sheet">
+            <div className="cs-sheet-head">
+              <span>05</span>
+              <p className="cs-sheet-diode cinema-diode">{zh ? "联系合作" : "START SOMETHING"}</p>
+              <span>05</span>
+            </div>
+            <h2 id="contact-heading" className="cs-contact-title">
+              <span className="cs-contact-muted">LET&apos;S MAKE</span>
+              <br />
+              THE NEXT FRAME<span className="cs-contact-dot">.</span>
+            </h2>
 
-        <div className="cs-contact-row">
-          <div className="cs-contact-channels">
-            <a className="cs-channel" href="mailto:541067143@qq.com">
-              <small>EMAIL</small>
-              <strong>541067143@qq.com</strong>
-            </a>
-            <button type="button" className="cs-channel" onClick={onCopyWechat}>
-              <small>{zh ? "WECHAT（点击复制）" : "WECHAT (CLICK TO COPY)"}</small>
-              <strong>a541067143</strong>
-            </button>
-            <a className="cs-channel" href="tel:+8615072059913">
-              <small>PHONE</small>
-              <strong>+86 150 7205 9913</strong>
-            </a>
+            <div className="cs-contact-row">
+              <div className="cs-contact-channels">
+                <a className="cs-channel" href="mailto:541067143@qq.com">
+                  <small>EMAIL</small>
+                  <strong>541067143@qq.com</strong>
+                </a>
+                <button type="button" className="cs-channel" onClick={onCopyWechat}>
+                  <small>{zh ? "WECHAT（点击复制）" : "WECHAT (CLICK TO COPY)"}</small>
+                  <strong>a541067143</strong>
+                </button>
+                <a className="cs-channel" href="tel:+8615072059913">
+                  <small>PHONE</small>
+                  <strong>+86 150 7205 9913</strong>
+                </a>
+              </div>
+
+              <Link href="/contact" className="cs-solid-cta roll-trigger">
+                <RollText>
+                  {zh ? "填写合作需求单" : "Start a project brief"}
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </RollText>
+              </Link>
+            </div>
+
+            <div className="cs-footer-bar">
+              <span>LIUKER © {new Date().getFullYear()} — BEYOND THE FRAME.</span>
+              <div className="cs-footer-actions">
+                <button type="button" className="roll-trigger" onClick={onOpenShowreel}>
+                  <RollText>{zh ? "播放作品集 ↗" : "PLAY SHOWREEL ↗"}</RollText>
+                </button>
+                {canEnableMotion ? (
+                  <button type="button" className="roll-trigger" onClick={onEnableMotion}>
+                    <RollText>{zh ? "恢复动态体验" : "Animated view"}</RollText>
+                  </button>
+                ) : null}
+                <a href="#motion-static-top" className="roll-trigger">
+                  <RollText>{zh ? "返回顶部 ↑" : "TOP ↑"}</RollText>
+                </a>
+              </div>
+            </div>
           </div>
-
-          <Link href="/contact" className="cs-solid-cta">
-            {zh ? "填写合作需求单" : "Start a project brief"}
-            <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="cs-footer-bar">
-          <span>LIUKER © {new Date().getFullYear()} — BEYOND THE FRAME.</span>
-          <div className="cs-footer-actions">
-            <button type="button" onClick={onOpenShowreel}>
-              {zh ? "播放作品集 ↗" : "PLAY SHOWREEL ↗"}
-            </button>
-            {canEnableMotion ? (
-              <button type="button" onClick={onEnableMotion}>
-                {zh ? "恢复动态体验" : "Animated view"}
-              </button>
-            ) : null}
-            <a href="#motion-static-top">{zh ? "返回顶部 ↑" : "TOP ↑"}</a>
-          </div>
-        </div>
+        </ScrollReveal>
       </footer>
     </div>
   );

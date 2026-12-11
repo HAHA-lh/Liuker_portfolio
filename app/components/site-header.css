@@ -114,18 +114,9 @@
     transform 140ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-.site-nav-cta span {
-  display: inline-block;
-  transition: transform 200ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
-}
-
 .site-nav-cta:hover {
   background: var(--brand-red);
   color: #fff;
-}
-
-.site-nav-cta:hover span {
-  transform: translate(2px, -2px);
 }
 
 .site-nav-cta:active {

@@ -8,6 +8,7 @@ import { ArrowUpRight, Play } from "lucide-react";
 import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { HomeStaticFallback, SCREENING_INDEX_ITEMS } from "./components/HomeStaticFallback";
+import { RollText } from "./components/RollText";
 import { MEDIA_PRIORITY, SHOWREEL_VIDEO_SRC, unlockMediaPriority } from "./hero-media";
 import { useLanguage } from "./language";
 import { mediaUrl } from "./media-delivery";
@@ -455,43 +456,48 @@ export function MotionHome() {
                 </button>
 
                 <nav className="sr-nav" aria-label={zh ? "主导航" : "Main navigation"}>
-                  <Link href="/work">{zh ? "作品" : "WORK"}</Link>
+                  <Link href="/work" className="roll-trigger">
+                    <RollText>{zh ? "作品" : "WORK"}</RollText>
+                  </Link>
                   <a
                     href="#about"
+                    className="roll-trigger"
                     onClick={(event) => {
                       event.preventDefault();
                       goTo(30, "about");
                     }}
                   >
-                    {zh ? "关于" : "STUDIO"}
+                    <RollText>{zh ? "关于" : "STUDIO"}</RollText>
                   </a>
-                  <button type="button" onClick={() => setShowreel(true)} aria-haspopup="dialog">
-                    {zh ? "作品集" : "REEL"}
+                  <button type="button" className="roll-trigger" onClick={() => setShowreel(true)} aria-haspopup="dialog">
+                    <RollText>{zh ? "作品集" : "REEL"}</RollText>
                   </button>
                 </nav>
 
                 <div className="sr-topbar-right">
                   <button
                     type="button"
-                    className="sr-lang-btn"
+                    className="sr-lang-btn roll-trigger"
                     onClick={() => {
                       setLanguage(zh ? "en" : "zh");
                       setNotice("");
                     }}
                     aria-label={zh ? "Switch to English" : "切换中文"}
                   >
-                    {zh ? "EN" : "中文"}
+                    <RollText>{zh ? "EN" : "中文"}</RollText>
                   </button>
-                  <Link href="/contact" className="sr-talk-pill">
-                    {zh ? "联系合作" : "LET’S TALK"}
-                    <ArrowUpRight size={13} aria-hidden="true" />
+                  <Link href="/contact" className="sr-talk-pill roll-trigger">
+                    <RollText>
+                      {zh ? "联系合作" : "LET’S TALK"}
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </RollText>
                   </Link>
                 </div>
               </header>
 
               {/* Left Architectural Manifesto Cell */}
               <div className="sr-copy-cell">
-                <p className="sr-eyebrow">
+                <p className="sr-eyebrow cinema-diode">
                   {zh ? "独立视觉创作者" : "INDEPENDENT VISUAL CREATOR"}
                 </p>
                 <h1 className="sr-headline">
@@ -563,7 +569,7 @@ export function MotionHome() {
                         key={item.slug}
                         href={`/work/${item.slug}`}
                         prefetch={false}
-                        className={`sr-index-item${active ? " is-active" : ""}`}
+                        className={`sr-index-item roll-trigger${active ? " is-active" : ""}`}
                         onPointerEnter={(event) => {
                           if (event.pointerType === "touch") return;
                           setHoveredScreeningIndex(item.slug);
@@ -593,7 +599,7 @@ export function MotionHome() {
                         }}
                       >
                         <span className="sr-index-num">{item.index}</span>
-                        <span className="sr-index-name">{zh ? item.zh : item.en}</span>
+                        <RollText className="sr-index-name">{zh ? item.zh : item.en}</RollText>
                       </Link>
                     );
                   })}
@@ -601,11 +607,13 @@ export function MotionHome() {
 
                 <button
                   type="button"
-                  className="sr-scroll-cue"
+                  className="sr-scroll-cue roll-trigger"
                   onClick={() => goTo(9.8, "the-frame")}
                 >
-                  <span>{zh ? "向下滚动" : "SCROLL"}</span>
-                  <span aria-hidden="true">↓</span>
+                  <RollText>
+                    <span>{zh ? "向下滚动" : "SCROLL"}</span>
+                    <span aria-hidden="true">↓</span>
+                  </RollText>
                 </button>
               </div>
             </div>

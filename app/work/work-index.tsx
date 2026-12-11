@@ -3,6 +3,8 @@
 import { ArrowUpRight, Grid2X2, List } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { RollText } from "../components/RollText";
+import { ScrollReveal } from "../components/ScrollReveal";
 import { SiteHeader } from "../components/SiteHeader";
 import { getFeaturedProjects, isImageProject, projects, t, type Project } from "../content";
 import { useLanguage } from "../language";
@@ -86,8 +88,21 @@ export function WorkIndex() {
     <main className="editorial-site editorial-work-page editorial-motion-pages">
       <SiteHeader active="work" />
       <header className="editorial-work-index-head">
-        <p className="editorial-overline">LIUKER / ARCHIVE</p>
-        <h1>{language === "zh" ? "作品" : "Work"}</h1>
+        <div className="editorial-head-bar">
+          <p className="cinema-diode">LIUKER / ARCHIVE</p>
+          <span className="editorial-head-index">01 — {String(projects.length).padStart(2, "0")}</span>
+        </div>
+        <h1>
+          {language === "zh" ? (
+            <>
+              作品<span className="duo-muted">档案</span>
+            </>
+          ) : (
+            <>
+              Selected <span className="duo-muted">Work</span>
+            </>
+          )}
+        </h1>
         <p className="editorial-work-index-intro">
           {language === "zh"
             ? "优先呈现商业影像、AI/CGI 与动态设计代表作，可按方向浏览全部 58 件归档。"
@@ -134,31 +149,71 @@ export function WorkIndex() {
           </div>
         )}
 
-        <div
-          key={`${activeFilter}-${view}`}
-          className={`editorial-work-results is-${view}`}
-        >
-          {visibleProjects.map((project, index) => {
-            const imageOnly = isImageProject(project);
-            const formatTag = imageOnly
-              ? (language === "zh" ? "平面设定" : "Artwork")
-              : project.duration;
-            return (
-              <Link className="editorial-index-project" href={`/work/${project.slug}`} key={project.slug}>
-                <div className="editorial-index-media" style={{ background: project.visual }}>
-                  {project.poster ? <img src={project.poster} alt="" loading="lazy" decoding="async" /> : null}
-                  {formatTag ? <span className="editorial-index-badge">{formatTag}</span> : null}
-                </div>
-                <span className="editorial-index-number">{String(index + 1).padStart(2, "0")}</span>
-                <div className="editorial-index-copy">
-                  <h2>{t(project.title, language)}</h2>
-                  <p>{`${t(project.category, language)} · ${project.year}`}</p>
-                </div>
-                <ArrowUpRight className="editorial-index-arrow" size={25} />
+        <ScrollReveal>
+          <div
+            key={`${activeFilter}-${view}`}
+            className={`editorial-work-results is-${view}`}
+          >
+            {visibleProjects.map((project, index) => {
+              const imageOnly = isImageProject(project);
+              const formatTag = imageOnly
+                ? (language === "zh" ? "平面设定" : "Artwork")
+                : project.duration;
+              return (
+                <Link className="editorial-index-project" href={`/work/${project.slug}`} key={project.slug}>
+                  <div className="editorial-index-media" style={{ background: project.visual }}>
+                    {project.poster ? <img src={project.poster} alt="" loading="lazy" decoding="async" /> : null}
+                    {formatTag ? <span className="editorial-index-badge">{formatTag}</span> : null}
+                  </div>
+                  <span className="editorial-index-number">{String(index + 1).padStart(2, "0")}</span>
+                  <div className="editorial-index-copy">
+                    <h2>{t(project.title, language)}</h2>
+                    <p>{`${t(project.category, language)} · ${project.year}`}</p>
+                  </div>
+                  <ArrowUpRight className="editorial-index-arrow" size={25} />
+                </Link>
+              );
+            })}
+          </div>
+        </ScrollReveal>
+      </section>
+
+      <section className="editorial-closing-wrap" aria-label={language === "zh" ? "开启项目合作" : "Start a project"}>
+        <ScrollReveal>
+          <div className="editorial-closing-card">
+            <div className="editorial-closing-top">
+              <span>02</span>
+              <p className="cinema-diode">{language === "zh" ? "发起新项目" : "START A PROJECT"}</p>
+              <span>02</span>
+            </div>
+            <h2 className="editorial-closing-title">
+              {language === "zh" ? (
+                <>
+                  <span className="closing-muted">下一个值得被看见的画面，</span>
+                  <br />
+                  从这里开始<span className="closing-dot">。</span>
+                </>
+              ) : (
+                <>
+                  <span className="closing-muted">Your next frame</span>
+                  <br />
+                  starts here<span className="closing-dot">.</span>
+                </>
+              )}
+            </h2>
+            <div className="editorial-closing-actions">
+              <Link className="editorial-closing-primary roll-trigger" href="/contact">
+                <RollText>
+                  {language === "zh" ? "联系合作" : "Let’s talk"}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </RollText>
               </Link>
-            );
-          })}
-        </div>
+              <Link className="editorial-closing-secondary roll-trigger" href="/">
+                <RollText>{language === "zh" ? "返回放映首页" : "Back to screening room"}</RollText>
+              </Link>
+            </div>
+          </div>
+        </ScrollReveal>
       </section>
     </main>
   );

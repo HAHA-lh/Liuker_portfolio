@@ -720,8 +720,24 @@
   grid-template-columns: minmax(0, 1fr) minmax(280px, 0.36fr);
   align-items: end;
   column-gap: clamp(3rem, 8vw, 10rem);
-  padding-top: clamp(2rem, 5vw, 5rem);
-  padding-bottom: clamp(2rem, 4vw, 4rem);
+  padding-top: clamp(3.5rem, 7vw, 6.5rem);
+  padding-bottom: clamp(2.5rem, 4.5vw, 4.5rem);
+}
+
+.editorial-head-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.editorial-head-index {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
 }
 
 .editorial-work-index-head > .editorial-overline {
@@ -732,10 +748,10 @@
 
 .editorial-work-index-head h1 {
   margin: 0;
-  font-size: clamp(5.5rem, 11vw, 11.5rem);
+  font-size: clamp(4.2rem, 9.2vw, 9.8rem);
   font-weight: 600;
-  line-height: 0.86;
-  letter-spacing: -0.07em;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
 }
 
 .editorial-work-index-intro {
@@ -748,7 +764,7 @@
 }
 
 .editorial-work-index {
-  padding-bottom: 10rem;
+  padding-bottom: clamp(4rem, 7vw, 7rem);
 }
 
 .editorial-work-toolbar {
@@ -1013,6 +1029,43 @@
   padding-bottom: clamp(2.5rem, 4.5vw, 4.5rem);
 }
 
+.editorial-detail-meta-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.5rem;
+  margin-top: 1.1rem;
+}
+
+.editorial-meta-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--ink);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 140ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.editorial-meta-cta:hover {
+  background: var(--brand-red);
+  color: #fff;
+}
+
+.editorial-meta-cta:active {
+  background: var(--brand-red-press, #c4141c);
+  transform: scale(0.96);
+}
+
 .editorial-detail-stage {
   position: relative;
   width: 100%;
@@ -1253,8 +1306,134 @@
   grid-template-columns: minmax(120px, 0.3fr) 1fr auto;
   align-items: end;
   gap: 2rem;
-  padding-top: clamp(6rem, 12vw, 12rem);
-  padding-bottom: clamp(6rem, 12vw, 12rem);
+  padding-top: clamp(5rem, 9vw, 9rem);
+  padding-bottom: clamp(5rem, 9vw, 9rem);
+  transition: color 180ms ease;
+}
+
+.editorial-next-project svg {
+  transition: transform 260ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1)), color 180ms ease;
+}
+
+.editorial-next-project:hover svg {
+  color: var(--brand-red);
+  transform: translate(6px, -6px);
+}
+
+/* Inverted 20px-radius flat architectural closing sheet (inspired by editorial print & MWG rhythm) */
+.editorial-closing-wrap {
+  width: min(100%, 1720px);
+  margin-inline: auto;
+  padding: clamp(2rem, 4vw, 4rem) clamp(0.75rem, 2vw, 1.5rem) clamp(2.5rem, 5vw, 5rem);
+}
+
+.editorial-closing-card {
+  border-radius: 20px;
+  background: var(--mist);
+  color: var(--ink);
+  padding: clamp(2.25rem, 5vw, 5rem) clamp(1.5rem, 4vw, 4.25rem);
+  text-align: center;
+}
+
+.editorial-closing-card--compact {
+  padding: clamp(2rem, 4.2vw, 4.25rem) clamp(1.5rem, 4vw, 4rem);
+}
+
+.editorial-closing-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--ink) 52%, transparent);
+}
+
+.editorial-closing-top .cinema-diode {
+  color: color-mix(in srgb, var(--ink) 64%, transparent);
+}
+
+.editorial-closing-title {
+  max-width: 18ch;
+  margin: clamp(2rem, 4.5vw, 4rem) auto 0;
+  font-size: clamp(2.1rem, 5.2vw, 5.2rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.editorial-closing-card--compact .editorial-closing-title {
+  max-width: 24ch;
+  font-size: clamp(1.75rem, 3.8vw, 3.8rem);
+}
+
+.closing-muted {
+  color: color-mix(in srgb, var(--ink) 44%, transparent);
+}
+
+.closing-dot {
+  color: var(--brand-red);
+}
+
+.editorial-closing-actions {
+  margin-top: clamp(2rem, 4vw, 3.25rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.editorial-closing-primary,
+.editorial-closing-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.65rem;
+  border-radius: 999px;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 140ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.editorial-closing-primary {
+  background: var(--ink);
+  color: var(--mist);
+}
+
+.editorial-closing-primary:hover {
+  background: var(--brand-red);
+  color: #fff;
+}
+
+.editorial-closing-primary:active {
+  background: var(--brand-red-press, #c4141c);
+  transform: scale(0.97);
+}
+
+.editorial-closing-secondary {
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+}
+
+.editorial-closing-secondary:hover {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.editorial-closing-secondary:active {
+  transform: scale(0.97);
 }
 
 .editorial-next-project > span {

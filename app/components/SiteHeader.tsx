@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLanguage } from "../language";
 import { ThemeToggle } from "../theme";
+import { RollText } from "./RollText";
 import "./site-header.css";
 
 type ActiveNav = "work" | "contact" | "none";
@@ -25,30 +26,36 @@ export function SiteHeader({
         </Link>
 
         <nav className="site-nav-links" aria-label={zh ? "主导航" : "Main navigation"}>
-          <Link href="/work" aria-current={active === "work" ? "page" : undefined}>
-            {zh ? "作品" : "Work"}
+          <Link href="/work" className="roll-trigger" aria-current={active === "work" ? "page" : undefined}>
+            <RollText>{zh ? "作品" : "Work"}</RollText>
           </Link>
-          <Link href="/#services">{zh ? "服务" : "Services"}</Link>
-          <Link href="/#about">{zh ? "关于" : "About"}</Link>
+          <Link href="/#services" className="roll-trigger">
+            <RollText>{zh ? "服务" : "Services"}</RollText>
+          </Link>
+          <Link href="/#about" className="roll-trigger">
+            <RollText>{zh ? "关于" : "About"}</RollText>
+          </Link>
         </nav>
 
         <div className="site-nav-actions">
           <button
             type="button"
-            className="site-nav-lang"
+            className="site-nav-lang roll-trigger"
             onClick={() => setLanguage(zh ? "en" : "zh")}
             aria-label={zh ? "Switch to English" : "切换中文"}
           >
-            {zh ? "EN" : "中文"}
+            <RollText>{zh ? "EN" : "中文"}</RollText>
           </button>
           {showThemeToggle ? <ThemeToggle /> : null}
           <Link
             href="/contact"
-            className="site-nav-cta"
+            className="site-nav-cta roll-trigger"
             aria-current={active === "contact" ? "page" : undefined}
           >
-            {zh ? "联系合作" : "Let’s talk"}
-            <span aria-hidden="true">↗</span>
+            <RollText>
+              {zh ? "联系合作" : "Let’s talk"}
+              <span aria-hidden="true">↗</span>
+            </RollText>
           </Link>
         </div>
       </div>
