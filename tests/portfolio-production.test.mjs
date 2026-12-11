@@ -63,6 +63,11 @@ test("homepage preserves 38s motion timeline with Concept 01 screening room hero
   assert.ok(fs.existsSync(path.join(root, "app/soundscape.tsx")));
   assert.ok(fs.existsSync(path.join(root, "app/components/SoundToggle.tsx")));
   assert.ok(fs.existsSync(path.join(root, "public/media/audio/darkroom-resonance-loop.m4a")));
+  const soundscapeTsx = read("app/soundscape.tsx");
+  for (const preset of ["feltNotes", "tourbillon", "tapeScrub", "lensGlass", "brassGear", "pizzicato"]) {
+    assert.match(soundscapeTsx, new RegExp(preset), `missing foley preset: ${preset}`);
+  }
+  assert.match(baseCss, /\.sound-deck/);
   assert.match(read("app/layout.tsx"), /SoundscapeProvider/);
   assert.match(read("app/work/work-index.tsx"), /editorial-closing-card/);
   assert.match(read("app/work/[slug]/work-detail.tsx"), /editorial-closing-card/);

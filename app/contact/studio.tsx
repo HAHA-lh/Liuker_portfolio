@@ -49,7 +49,7 @@ export default function ContactStudio() {
       <span>INDEPENDENT CREATIVE / OPEN CONVERSATIONS</span>
       <div>
         <Link href="/work" className="roll-trigger"><RollText>{words("作品", "Work")}</RollText></Link>
-        <SoundToggle variant="footnote" />
+        <SoundToggle variant="footnote" placement="down-right" />
         <button type="button" className="roll-trigger" onClick={() => setLanguage(zh ? "en" : "zh")} aria-label={zh ? "Switch to English" : "切换中文"}>
           <RollText>{zh ? "EN" : "中文"}</RollText>
         </button>
