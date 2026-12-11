@@ -754,71 +754,48 @@
 
 .motion-utilities {
   position: absolute;
-  bottom: 1.5%;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 1.55%;
+  left: 4.0625%;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px 6px;
-  border-radius: 999px;
-  background: rgba(250, 250, 248, 0.86);
-  border: 1px solid rgba(16, 17, 18, 0.12);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 8px 24px rgba(16, 17, 18, 0.08);
+  gap: 18px;
   z-index: 8;
-  transition: background-color 240ms ease, border-color 240ms ease;
+  opacity: 0.46;
+  transition: opacity 220ms ease;
 }
 
-.motion-home[data-dark="true"] .motion-utilities {
-  background: rgba(14, 15, 18, 0.78);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
-}
-
-.motion-utilities-sep {
-  width: 1px;
-  height: 12px;
-  background: rgba(16, 17, 18, 0.14);
-  flex: none;
-}
-
-.motion-home[data-dark="true"] .motion-utilities-sep {
-  background: rgba(255, 255, 255, 0.14);
+.motion-utilities:hover,
+.motion-utilities:focus-within {
+  opacity: 1;
 }
 
 .motion-utilities button {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 28px;
-  padding: 0 10px;
+  min-height: 26px;
+  padding: 2px 0;
   border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: #3f4346;
-  font: 500 11.5px var(--cs-mono);
+  background: none;
+  color: #4f5356;
+  font: 400 11px var(--cs-mono);
   letter-spacing: 0.06em;
   white-space: nowrap;
   cursor: pointer;
   transition:
     color 160ms ease,
-    background-color 160ms ease,
     transform 120ms var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .motion-home[data-dark="true"] .motion-utilities button {
-  color: #cbcdc8;
+  color: #b7bab5;
 }
 
 .motion-utilities button:hover {
-  color: #0b0b0c;
-  background: rgba(16, 17, 18, 0.07);
+  color: #101112;
 }
 
 .motion-home[data-dark="true"] .motion-utilities button:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
+  color: #f6f5f2;
 }
 
 .motion-utilities button[aria-pressed="true"] {

@@ -384,8 +384,8 @@ export function createMotionScene(canvas, options = {}) {
   }
 
   function footer(n, s, dark = false) {
-    text(n, 65, 842, 14, dark ? "#a9ada9" : "#666", 500);
-    text(s, 1535, 842, 13, dark ? "#909490" : "#666", 400, "right");
+    text(n, 65, 836, 13, dark ? "#9fa39f" : "#666", 500);
+    text(s, 1535, 836, 13, dark ? "#868a86" : "#666", 400, "right");
   }
 
   function key(x, y, s = 1, press = 0, active = false) {

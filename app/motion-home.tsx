@@ -4,7 +4,7 @@ import "@fontsource/kanit/400.css";
 import "@fontsource/kanit/500.css";
 import "@fontsource/kanit/600.css";
 import "@fontsource/kanit/700.css";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { HomeStaticFallback, SCREENING_INDEX_ITEMS } from "./components/HomeStaticFallback";
@@ -669,16 +669,12 @@ export function MotionHome() {
                 <button type="button" onClick={() => setShowreel(true)}>
                   {english ? "Showreel ↗" : "播放作品集 ↗"}
                 </button>
-                <span className="motion-utilities-sep" aria-hidden="true" />
                 <button type="button" onClick={() => { setLanguage(english ? "zh" : "en"); setNotice(""); }} aria-label={english ? "切换中文" : "Switch to English"}>
                   {english ? "中文" : "EN"}
                 </button>
-                <span className="motion-utilities-sep" aria-hidden="true" />
                 <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused}>
-                  {paused ? <Play size={11} strokeWidth={2} aria-hidden="true" /> : <Pause size={11} strokeWidth={2} aria-hidden="true" />}
-                  <span>{paused ? (english ? "Play" : "播放动态") : (english ? "Pause" : "暂停动态")}</span>
+                  {paused ? (english ? "Play motion" : "播放动态") : (english ? "Pause motion" : "暂停动态")}
                 </button>
-                <span className="motion-utilities-sep" aria-hidden="true" />
                 <button type="button" onClick={() => { setStaticView(true); scrollTo(0, 0); }}>
                   {english ? "Simple view" : "简洁浏览"}
                 </button>
