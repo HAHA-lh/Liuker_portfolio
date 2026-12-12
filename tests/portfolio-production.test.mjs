@@ -69,6 +69,10 @@ test("homepage preserves 38s motion timeline with Concept 01 screening room hero
   }
   assert.match(baseCss, /\.sound-deck/);
   assert.match(read("app/layout.tsx"), /SoundscapeProvider/);
+  assert.match(read("vercel.json"), /"hkg1"/);
+  assert.match(read("next.config.ts"), /\/motion\/:path\*/);
+  assert.match(read("app/motion-home.tsx"), /lazy\(\(\)\s*=>\s*import\("\.\/components\/HomeStaticFallback"\)/);
+  assert.match(read("app/components/motion/scene.mjs"), /ensureFilmMaterial/);
   assert.match(read("app/work/work-index.tsx"), /editorial-closing-card/);
   assert.match(read("app/work/[slug]/work-detail.tsx"), /editorial-closing-card/);
 

@@ -18,6 +18,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/motion/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" },
+        ],
+      },
+      {
         source: "/media/:path*",
         has: [{ type: "query", key: "v", value: ".+" }],
         headers: [

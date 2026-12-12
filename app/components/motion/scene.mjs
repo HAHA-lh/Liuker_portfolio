@@ -103,7 +103,11 @@ export function createMotionScene(canvas, options = {}) {
 
   for (const name of deferredNames) imgs[name] = fallbackImage(name);
 
-  let paintFilm;
+  let paintFilm = null;
+  let filmMaterialRequested = false;
+  let allDeferredRequested = false;
+  let idleWarmupTimer = null;
+  const requestedDeferred = new Set();
   let sceneTime = 0;
   let live = false;
   let sceneReady = false;
@@ -144,42 +148,64 @@ export function createMotionScene(canvas, options = {}) {
   video.muted = true;
   video.loop = true;
   video.playsInline = true;
-  video.preload = reducedMotion ? "metadata" : "auto";
+  video.preload = "metadata";
   video.setAttribute("playsinline", "");
 
-  const fontsReady = new Promise((resolve) => {
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      pendingLoads.delete(finish);
-      resolve();
-    };
-    const timer = setTimeout(finish, 3000);
-    pendingLoads.add(finish);
-    if (doc.fonts) doc.fonts.load('156px "LIUKER Display"').then(finish, finish);
-    else finish();
-  });
+  let displayFontRequested = false;
+  function ensureDisplayFont() {
+    if (displayFontRequested || disposed || !doc.fonts) return;
+    displayFontRequested = true;
+    doc.fonts
+      .load('156px "LIUKER Display"')
+      .then(() => {
+        if (!disposed && sceneReady && sceneTime >= 7.1) render(sceneTime);
+      })
+      .catch(() => undefined);
+  }
 
-  // First-fold readiness only waits on hero poster, film scan textures and display font.
-  // Later-chapter assets load concurrently in the background without blocking initial reveal.
-  const ready = Promise.all([
-    imageLoad("hero", `${assetBase}/hero.webp`),
-    imageLoad("filmAmber", `${assetBase}/film-scan-amber.jpg`),
-    imageLoad("filmPerf", `${assetBase}/film-scan-perf.jpg`),
-    fontsReady,
-  ]).then(() => {
+  function ensureFilmMaterial() {
+    if (filmMaterialRequested || disposed) return;
+    filmMaterialRequested = true;
+    Promise.all([
+      imageLoad("filmAmber", `${assetBase}/film-scan-amber.jpg`),
+      imageLoad("filmPerf", `${assetBase}/film-scan-perf.jpg`),
+    ]).then(() => {
+      if (disposed) return;
+      paintFilm = createFilmMaterial(imgs.filmAmber, imgs.filmPerf, dpr);
+      if (sceneReady && sceneTime >= 7.1 && sceneTime < 18.5) render(sceneTime);
+    });
+  }
+
+  function ensureDeferredAsset(name) {
+    if (disposed || !name || requestedDeferred.has(name) || !deferredNames.includes(name)) return;
+    requestedDeferred.add(name);
+    void imageLoad(name, `${assetBase}/${name}.webp`, true);
+  }
+
+  function ensureAllDeferred() {
+    if (allDeferredRequested || disposed) return;
+    allDeferredRequested = true;
+    for (const name of deferredNames) ensureDeferredAsset(name);
+  }
+
+  function scheduleIdleWarmup() {
+    if (idleWarmupTimer !== null || disposed) return;
+    idleWarmupTimer = setTimeout(() => {
+      idleWarmupTimer = null;
+      if (disposed) return;
+      ensureFilmMaterial();
+      ensureDisplayFont();
+      ensureAllDeferred();
+    }, 1800);
+  }
+
+  // First-fold readiness ONLY waits on hero.webp (~29KB) for instant paint without blocking on later chapters or fonts.
+  const ready = imageLoad("hero", `${assetBase}/hero.webp`).then(() => {
     if (disposed) return;
-    paintFilm = createFilmMaterial(imgs.filmAmber, imgs.filmPerf, dpr);
     sceneReady = true;
     render(sceneTime);
     manageVideo();
   });
-
-  for (const name of deferredNames) {
-    void imageLoad(name, `${assetBase}/${name}.webp`, true);
-  }
 
   const C = (n) => Math.max(0, Math.min(1, n));
   const M = (a, b, t) => a + (b - a) * t;
@@ -471,7 +497,12 @@ export function createMotionScene(canvas, options = {}) {
     const z = M(1680 / 610, 1, Q(t, 7.1, 11));
     const w = 610 * z;
     const h = 343.125 * z;
-    paintFilm(g, { distance: 0, z, width: 1100 });
+    if (paintFilm) {
+      paintFilm(g, { distance: 0, z, width: 1100 });
+    } else {
+      ensureFilmMaterial();
+      rect(0, 450 - (550 * z), W, 1100 * z, "#181511");
+    }
     const projects = ["broadcast", "character", "heroMotion", "honor", "how"];
     for (let j = -2; j <= 2; j++) {
       const x = 800 + j * 660 * z;
@@ -617,7 +648,12 @@ export function createMotionScene(canvas, options = {}) {
     const pose = pathPose(distance);
     const z = M(1, 0.48, Q(t, 11, 15));
     const rw = M(1100, 520, Q(t, 11, 13));
-    paintFilm(g, { distance, z, width: rw });
+    if (paintFilm) {
+      paintFilm(g, { distance, z, width: rw });
+    } else {
+      ensureFilmMaterial();
+      rect(0, 0, W, H, WHITE);
+    }
     g.save();
     g.translate(800, 450);
     g.scale(z, z);
@@ -1059,6 +1095,7 @@ export function createMotionScene(canvas, options = {}) {
     if (disposed) return;
     render(sceneTime);
     manageVideo();
+    scheduleIdleWarmup();
   }
   function onVideoError() {
     if (disposed) return;
@@ -1102,6 +1139,11 @@ export function createMotionScene(canvas, options = {}) {
     setProgress(time) {
       if (disposed) return;
       sceneTime = Math.max(0, Math.min(38, Number.isFinite(time) ? time : 0));
+      if (sceneTime >= 2.5) {
+        ensureFilmMaterial();
+        ensureDisplayFont();
+        ensureAllDeferred();
+      }
       render(sceneTime);
       manageVideo();
     },
@@ -1113,6 +1155,7 @@ export function createMotionScene(canvas, options = {}) {
     setPreviewAsset(nextAsset) {
       if (disposed) return;
       previewAsset = nextAsset || null;
+      if (previewAsset) ensureDeferredAsset(previewAsset);
       syncPreviewVideos();
       if (sceneTime < 7.1) render(sceneTime);
     },
@@ -1133,12 +1176,20 @@ export function createMotionScene(canvas, options = {}) {
     startLive() {
       if (disposed) return;
       live = true;
+      if (!reducedMotion) {
+        video.preload = "auto";
+      }
       manageVideo();
+      scheduleIdleWarmup();
     },
     dispose() {
       if (disposed) return;
       disposed = true;
       live = false;
+      if (idleWarmupTimer !== null) {
+        clearTimeout(idleWarmupTimer);
+        idleWarmupTimer = null;
+      }
       stopTicks();
       observer?.disconnect();
       doc.removeEventListener("visibilitychange", manageVideo);

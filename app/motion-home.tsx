@@ -1,14 +1,13 @@
 "use client";
 
-import "@fontsource/kanit/400.css";
-import "@fontsource/kanit/500.css";
-import "@fontsource/kanit/600.css";
-import "@fontsource/kanit/700.css";
+import "@fontsource/kanit/latin-400.css";
+import "@fontsource/kanit/latin-600.css";
+import "@fontsource/kanit/latin-700.css";
 import { ArrowUpRight, Play } from "lucide-react";
 import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { HomeStaticFallback, SCREENING_INDEX_ITEMS } from "./components/HomeStaticFallback";
 import { RollText } from "./components/RollText";
+import { SCREENING_INDEX_ITEMS } from "./components/screening-index";
 import { SoundToggle } from "./components/SoundToggle";
 import { MEDIA_PRIORITY, SHOWREEL_VIDEO_SRC, unlockMediaPriority } from "./hero-media";
 import { useLanguage } from "./language";
@@ -16,11 +15,14 @@ import { mediaUrl } from "./media-delivery";
 import { useSoundscape } from "./soundscape";
 import "./motion-home.css";
 
+const HomeStaticFallback = lazy(() =>
+  import("./components/HomeStaticFallback").then((m) => ({ default: m.HomeStaticFallback })),
+);
 const ShowreelDialog = lazy(() => import("./components/ShowreelDialog").then((m) => ({ default: m.ShowreelDialog })));
 type MotionScene = ReturnType<typeof import("./components/motion/scene.mjs").createMotionScene>;
 
 const DURATION = 38;
-const HERO_MOTION_SRC = mediaUrl("/media/motion/hero-paper-20261114.mp4?v=paper01", "hero");
+const HERO_MOTION_SRC = mediaUrl("/media/motion/hero-paper-20261114.mp4?v=paper02", "hero");
 const PREVIEW_VIDEO_SRCS: Record<string, string> = {
   broadcast: mediaUrl("/media/projects/quiet-tides-preview.mp4", "preview"),
   ballantines: mediaUrl("/media/projects/afterglow-preview.mp4", "preview"),
@@ -118,7 +120,7 @@ export function MotionHome() {
   const languageRef = useRef(language);
   const pauseRef = useRef(false);
 
-  const [eligible, setEligible] = useState(false);
+  const [eligible, setEligible] = useState<boolean | null>(null);
   const [ready, setReady] = useState(false);
   const [staticView, setStaticView] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -161,7 +163,8 @@ export function MotionHome() {
     [syncHotspot],
   );
 
-  const enhanced = eligible && ready && !staticView;
+  const enhanced = eligible === true && ready && !staticView;
+  const showStaticFallback = staticView || eligible === false;
   const closeReel = useCallback(() => setShowreel(false), []);
 
   useEffect(() => {
@@ -204,10 +207,7 @@ export function MotionHome() {
 
     const start = async () => {
       try {
-        const [{ createMotionScene }] = await Promise.all([
-          import("./components/motion/scene.mjs"),
-          document.fonts.load('156px "LIUKER Display"').catch(() => []),
-        ]);
+        const { createMotionScene } = await import("./components/motion/scene.mjs");
         if (cancelled) return;
         instance = createMotionScene(element, {
           assetBase: "/motion/assets",
@@ -415,19 +415,21 @@ export function MotionHome() {
         {english ? "Skip to work" : "跳转至作品"}
       </a>
 
-      <div hidden={enhanced} aria-hidden={enhanced || undefined}>
-        <HomeStaticFallback
-          onOpenShowreel={() => setShowreel(true)}
-          onCopyWechat={copyWechat}
-          canEnableMotion={eligible && staticView}
-          onEnableMotion={() => {
-            setStaticView(false);
-            scrollTo(0, 0);
-          }}
-        />
-      </div>
+      {showStaticFallback ? (
+        <Suspense fallback={<div className="cs-home" style={{ minHeight: "100svh", background: "#0b0b0c" }} />}>
+          <HomeStaticFallback
+            onOpenShowreel={() => setShowreel(true)}
+            onCopyWechat={copyWechat}
+            canEnableMotion={eligible === true && staticView}
+            onEnableMotion={() => {
+              setStaticView(false);
+              scrollTo(0, 0);
+            }}
+          />
+        </Suspense>
+      ) : null}
 
-      <div ref={journey} className="motion-desktop-journey" hidden={!enhanced} aria-hidden={!enhanced || undefined}>
+      <div ref={journey} className="motion-desktop-journey" hidden={showStaticFallback} aria-hidden={showStaticFallback || undefined}>
         <div className="motion-desktop-viewport">
           <div className="motion-desktop-stage">
             <canvas
@@ -437,6 +439,20 @@ export function MotionHome() {
               role="img"
               aria-label={english ? "LIUKER interactive cinema portfolio timeline" : "LIUKER 交互式电影分镜作品集"}
             />
+
+            {/* Instant SSR hero screening backdrop so desktop first-paint is immediate with zero flash before canvas takes over */}
+            {!ready ? (
+              <div className="sr-instant-poster" aria-hidden="true">
+                <img
+                  src="/motion/assets/hero.webp"
+                  alt=""
+                  width={1280}
+                  height={720}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </div>
+            ) : null}
 
             {/* CONCEPT 01: SWISS DIGITAL SCREENING ROOM HERO OVERLAY */}
             <div
@@ -467,7 +483,7 @@ export function MotionHome() {
                 </button>
 
                 <nav className="sr-nav" aria-label={zh ? "主导航" : "Main navigation"}>
-                  <Link href="/work" className="roll-trigger">
+                  <Link href="/work" prefetch={false} className="roll-trigger">
                     <RollText>{zh ? "作品" : "WORK"}</RollText>
                   </Link>
                   <a
@@ -498,7 +514,7 @@ export function MotionHome() {
                   >
                     <RollText>{zh ? "EN" : "中文"}</RollText>
                   </button>
-                  <Link href="/contact" className="sr-talk-pill roll-trigger">
+                  <Link href="/contact" prefetch={false} className="sr-talk-pill roll-trigger">
                     <RollText>
                       {zh ? "联系合作" : "LET’S TALK"}
                       <ArrowUpRight size={13} aria-hidden="true" />
