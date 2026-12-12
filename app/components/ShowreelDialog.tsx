@@ -95,7 +95,7 @@ export function ShowreelDialog({ open, onClose }: { open: boolean; onClose: () =
         <video
           ref={videoRef}
           src={preparedVideoSource(videoSource)}
-          poster="/motion/assets/hero.webp?v=hero02"
+          poster="/motion/assets/hero.webp?v=hero02-1080p"
           controls
           controlsList="nodownload"
           autoPlay
