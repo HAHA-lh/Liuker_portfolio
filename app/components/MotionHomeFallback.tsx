@@ -97,7 +97,7 @@ export function MotionHomeFallback({ onOpenShowreel }: { onOpenShowreel: () => v
             <div className="motion-static-monitor-bezel">
               <img
                 className="motion-static-monitor-image"
-                src="/motion/assets/hero.webp"
+                src="/motion/assets/hero.webp?v=hero02"
                 alt={zh ? "LIUKER 原创角色，蓝色毛衣与红色背景" : "LIUKER character in a blue sweater against a red background"}
                 width={1920}
                 height={1080}

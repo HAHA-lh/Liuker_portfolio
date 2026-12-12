@@ -5,6 +5,7 @@ import { createFilmMaterial } from "./film-material.mjs";
  * @typedef {Object} MotionSceneOptions
  * @property {string} [assetBase] Base URL for the scene's image assets.
  * @property {string} [heroVideoSrc] Reuse the site's existing hero video URL.
+ * @property {string} [heroPosterSrc] Optional versioned poster URL for the hero video and first-fold image.
  * @property {Record<string, string>} [previewVideoSrcs] Lazy-loaded looping preview videos for filmstrip & 9-grid works.
  * @property {MotionLanguage} [language]
  * @property {boolean} [reducedMotion] Keep the hero on its poster when true.
@@ -142,9 +143,10 @@ export function createMotionScene(canvas, options = {}) {
       im.src = url;
     });
 
+  const heroPosterSrc = options.heroPosterSrc || `${assetBase}/hero.webp`;
   const video = doc.createElement("video");
   video.src = options.heroVideoSrc || `${assetBase}/hero.mp4`;
-  video.poster = `${assetBase}/hero.webp`;
+  video.poster = heroPosterSrc;
   video.muted = true;
   video.loop = true;
   video.playsInline = true;
@@ -199,8 +201,8 @@ export function createMotionScene(canvas, options = {}) {
     }, 1800);
   }
 
-  // First-fold readiness ONLY waits on hero.webp (~29KB) for instant paint without blocking on later chapters or fonts.
-  const ready = imageLoad("hero", `${assetBase}/hero.webp`).then(() => {
+  // First-fold readiness ONLY waits on hero.webp (~19KB) for instant paint without blocking on later chapters or fonts.
+  const ready = imageLoad("hero", heroPosterSrc).then(() => {
     if (disposed) return;
     sceneReady = true;
     render(sceneTime);

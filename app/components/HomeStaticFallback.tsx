@@ -218,7 +218,7 @@ export function HomeStaticFallback({
               <span>00:01:47</span>
             </div>
             <img
-              src="/motion/assets/hero.webp"
+              src="/motion/assets/hero.webp?v=hero02"
               alt={zh ? "LIUKER 2026 作品集主角画面" : "LIUKER 2026 featured showreel frame"}
               width={1600}
               height={900}

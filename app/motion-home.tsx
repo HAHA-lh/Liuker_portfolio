@@ -22,7 +22,8 @@ const ShowreelDialog = lazy(() => import("./components/ShowreelDialog").then((m)
 type MotionScene = ReturnType<typeof import("./components/motion/scene.mjs").createMotionScene>;
 
 const DURATION = 38;
-const HERO_MOTION_SRC = mediaUrl("/media/motion/hero-paper-20261114.mp4?v=paper02", "hero");
+const HERO_MOTION_SRC = mediaUrl("/media/motion/hero-paper-20261212.mp4?v=hero02", "hero");
+const HERO_POSTER_SRC = "/motion/assets/hero.webp?v=hero02";
 const PREVIEW_VIDEO_SRCS: Record<string, string> = {
   broadcast: mediaUrl("/media/projects/quiet-tides-preview.mp4", "preview"),
   ballantines: mediaUrl("/media/projects/afterglow-preview.mp4", "preview"),
@@ -212,6 +213,7 @@ export function MotionHome() {
         instance = createMotionScene(element, {
           assetBase: "/motion/assets",
           heroVideoSrc: HERO_MOTION_SRC,
+          heroPosterSrc: HERO_POSTER_SRC,
           previewVideoSrcs: PREVIEW_VIDEO_SRCS,
           language: languageRef.current,
         });
@@ -444,7 +446,7 @@ export function MotionHome() {
             {!ready ? (
               <div className="sr-instant-poster" aria-hidden="true">
                 <img
-                  src="/motion/assets/hero.webp"
+                  src={HERO_POSTER_SRC}
                   alt=""
                   width={1280}
                   height={720}
